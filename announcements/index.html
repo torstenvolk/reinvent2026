@@ -119,6 +119,10 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.048em;lin
 #announcement-treemap button.tm-tile{cursor:pointer}
 #announcement-treemap button.tm-tile:hover{filter:brightness(1.08)}
 #announcement-treemap .tm-tile:focus-visible,#announcement-treemap .tm-nav button:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:1}
+#announcement-treemap .tm-group{position:absolute;box-sizing:border-box;border:2px solid #172334;border-radius:7px;overflow:hidden;background:var(--tile);color:#111c2d}
+#announcement-treemap .tm-group-title{display:block;width:100%;height:26px;box-sizing:border-box;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;border:0;background:transparent;color:inherit;font:700 12px/18px system-ui;cursor:pointer}
+#announcement-treemap .tm-nested{position:absolute;inset:26px 0 0}
+#announcement-treemap .tm-nested .tm-tile{background:color-mix(in srgb,var(--tile) 72%,white);font-size:12px;padding:4px;border-width:1px;border-radius:3px}
 #announcement-treemap .tm-count{font-variant-numeric:tabular-nums}
 #announcement-treemap .tm-tile[data-compact]{justify-content:center;align-items:center}
 #announcement-treemap .tm-tile[data-compact] .tm-name{display:none}
@@ -127,7 +131,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.048em;lin
 #announcement-treemap .tm-lookup{display:flex;flex-wrap:wrap;gap:5px 14px;margin:8px 0;color:#e1eaf5;font-size:13px}
 </style></head><body><main class="release-layout"><header><div class="eyebrow">AWS re:Invent 2026</div><h1>AWS Re:Invent Announcements Analyzed</h1><!-- treemap:start --><section id="announcement-treemap" aria-labelledby="tm-heading">
 <h2 id="tm-heading">Announcements by product family</h2>
-<p>Category → subcategory → AWS product. Tile area shows announcement count. Select a tile to drill down.</p>
+<p>Categories contain subcategory tiles. Tile area shows announcement count. Select a category or subcategory to explore its AWS products.</p>
 <div class="tm-interactive" hidden>
 <nav class="tm-nav" aria-label="Treemap level"></nav>
 <div class="tm-plot" aria-label="Announcement treemap"></div>
@@ -185,22 +189,36 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.048em;lin
     const previous = plot.contains(document.activeElement) ? document.activeElement.title : null;
     const out=[];
     split(nodes,0,0,w,h,out);
-    plot.replaceChildren(...out.map(([node,x,y,a,b])=>{
+    function tile(node,x,y,a,b,W,H,parents) {
       const el=document.createElement(node.children?'button':'div');
       el.className='tm-tile';
-      el.style.cssText='left:'+100*x/w+'%;top:'+100*y/h+'%;width:'+100*a/w+'%;height:'+100*b/h+'%;--tile:'+node.color;
+      el.style.cssText='left:'+100*x/W+'%;top:'+100*y/H+'%;width:'+100*a/W+'%;height:'+100*b/H+'%;--tile:'+node.color;
       el.title=node.name+' · '+node.n+(node.n===1?' announcement':' announcements');
       el.setAttribute('aria-label',el.title);
       if(node.children) {
-        el.type='button'; el.onclick=()=>{path.push(node); draw(true);};
+        el.type='button'; el.onclick=()=>{path.push(...parents,node); draw(true);};
       }
       const name=document.createElement('span'), count=document.createElement('span');
       name.className='tm-name'; name.textContent=node.name;
       count.className='tm-count'; count.textContent=node.n;
       el.append(name,count);
       return el;
+    }
+    plot.replaceChildren(...out.map(([node,x,y,a,b])=>{
+      if(path.length || a<65 || b<55) return tile(node,x,y,a,b,w,h,[]);
+      const group=document.createElement('div');
+      group.className='tm-group';
+      group.style.cssText='left:'+100*x/w+'%;top:'+100*y/h+'%;width:'+100*a/w+'%;height:'+100*b/h+'%;--tile:'+node.color;
+      const title=document.createElement('button'); title.type='button'; title.className='tm-group-title';
+      title.textContent=node.name+' · '+node.n; title.title=title.textContent;
+      title.onclick=()=>{path.push(node);draw(true);};
+      const nested=document.createElement('div'); nested.className='tm-nested';
+      const W=a-4,H=b-30,children=[];
+      split(node.children,0,0,W,H,children);
+      nested.append(...children.map(([child,cx,cy,cw,ch])=>tile(child,cx,cy,cw,ch,W,H,[node])));
+      group.append(title,nested); return group;
     }));
-    for(const tile of plot.children) {
+    for(const tile of plot.querySelectorAll('.tm-tile')) {
       const name=tile.firstChild;
       if(tile.scrollHeight>tile.clientHeight || name.scrollWidth>name.clientWidth) tile.dataset.compact='';
       if(previous && previous===tile.title && !focus) tile.focus();
