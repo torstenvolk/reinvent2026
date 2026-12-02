@@ -126,7 +126,9 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.048em;lin
 #announcement-treemap .tm-plot.tm-releases{height:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px;grid-auto-rows:1fr}
 #announcement-treemap .tm-release{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border:1px solid #647e97;border-radius:8px;background:#253a52;color:#f6f4ee;text-decoration:none;font:600 15px/1.4 system-ui;overflow-wrap:anywhere}
 #announcement-treemap .tm-release:hover,#announcement-treemap .tm-release:focus-visible{background:#354e69;outline:2px solid #fff;outline-offset:-2px}
-#announcement-treemap .tm-release small{color:#bce5ff;text-decoration:underline;font-size:13px}
+#announcement-treemap .tm-release small{align-self:flex-start;color:#102437;background:#bce5ff;border-radius:5px;padding:6px 10px;font-weight:700;font-size:13px;text-decoration:none}
+#announcement-treemap .tm-release span{color:#fff;text-decoration:underline;text-underline-offset:3px}
+#announcement-treemap .tm-plot.tm-releases .tm-release{min-height:100px;box-sizing:border-box;cursor:pointer}
 #announcement-treemap .tm-count{font-variant-numeric:tabular-nums}
 #announcement-treemap .tm-tile[data-compact]{justify-content:center;align-items:center}
 #announcement-treemap .tm-tile[data-compact] .tm-name{display:none}
@@ -198,10 +200,10 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.048em;lin
         plot.replaceChildren(...releases.map(([title,url])=>{
           const a=document.createElement('a'); a.className='tm-release'; a.href=url;
           const label=document.createElement('span'); label.textContent=title;
-          const more=document.createElement('small'); more.textContent='Read AWS announcement ↗';
+          const more=document.createElement('small'); more.textContent='Open original AWS announcement ↗';
           a.append(label,more);return a;
         }));
-        lookup.textContent=releases.length+' original AWS announcement'+(releases.length===1?'':'s');
+        lookup.textContent=releases.length+' original AWS announcement'+(releases.length===1?'':'s')+' — click any headline or card to open the AWS source.';
         if(focus && keepFocus) plot.querySelector('a')?.focus();
       }
       return;
