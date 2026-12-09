@@ -12,6 +12,10 @@
 #ri .problem-row{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101b2b}#ri .problem-row-heading h3{font-size:16px;margin:0 0 10px}#ri .problem-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#ri .problem-source{min-width:0;padding:10px;border:1px solid var(--line);border-radius:7px;background:#152235}#ri .problem-root{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;width:100%;gap:4px;text-align:left;border:0;padding:0;background:none;font-size:12px}#ri .problem-root strong{font-size:13px;color:#72caff}#ri .problem-source:nth-child(2) .problem-root strong{color:#ffb15c}#ri .named-cluster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px;align-items:stretch}#ri .named-cluster .cluster-link{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:6px 3px;min-width:0;background:#101b2b;border:1px solid #2c4159;border-radius:7px;text-align:center;color:#eaf2fc}#ri .cluster-circle-space{width:100%;max-width:104px;aspect-ratio:1;display:grid;place-items:center}#ri .cluster-disc{display:block;width:var(--size);aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--topic-color) 75%,#101b2b);border:1px solid var(--topic-color)}#ri .cluster-disc.empty-disc{display:none}#ri .named-cluster strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere;font-weight:650}#ri .cluster-count{font-size:11px;color:#bdcde0;white-space:nowrap;margin-top:auto}#ri .network-heading{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:18px;color:#bdcde0}#ri .network-finding{border-left:3px solid #6fdfaa;padding:10px;background:#101b2b;margin:10px 0;font-size:13px;line-height:1.4}#ri .network-wrap.readable-network{display:grid;grid-template-columns:minmax(105px,1fr) minmax(45px,1.3fr) minmax(105px,1fr);gap:0;align-items:stretch;margin:8px 0 14px}#ri .readable-network svg{width:100%;height:100%;overflow:visible}#ri .readable-network .network-key{display:grid;grid-template-columns:1fr;gap:0;align-items:center;min-width:0}#ri .readable-network .network-node{min-height:60px;max-width:100%;margin:3px 0;padding:8px 10px;border:1px solid #40556d;border-left:4px solid var(--node-color);border-radius:7px;background:#101b2b;display:flex;flex-direction:column;gap:5px;justify-content:center;overflow-wrap:anywhere;font-size:13px}#ri .network-node span{color:#aebfd2;font-size:11px}#ri .readable-network svg g:hover path:first-of-type{stroke:white;opacity:1} @media(max-width:1100px){#ri .problem-pair{grid-template-columns:1fr}#ri .cluster-circle-space{max-width:98px}}@media(max-width:500px){#ri .problem-row{padding:7px}#ri .problem-source{padding:7px}#ri .cluster-circle-space{max-width:76px}#ri .named-cluster .cluster-link{padding:5px 2px}#ri .named-cluster strong{font-size:11px}#ri .cluster-count{font-size:10px}#ri .network-wrap.readable-network{grid-template-columns:minmax(98px,1fr) minmax(36px,.6fr) minmax(98px,1fr)}#ri .readable-network .network-node{font-size:11.5px;padding:6px 5px;min-height:62px}#ri .network-node span{font-size:10px}}
 #ri .network-wrap.readable-network{grid-template-rows:minmax(0,1fr)}#ri .readable-network svg{min-height:0;min-width:0}#ri .readable-network .network-key{min-height:0}#ri .problem-root-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ri .problem-root-pair .problem-root{padding:7px 9px;border:1px solid #33465b;background:#152235;border-radius:6px}#ri .problem-root-pair .problem-root:nth-child(2) strong{color:#ffb15c}#ri .paired-cluster{margin-top:8px;gap:8px}#ri .cluster-topic{display:flex;flex-direction:column;justify-content:space-between;gap:4px;border:1px solid #2c4159;background:#152235;border-radius:7px;min-width:0;padding:7px}#ri .cluster-topic>strong{font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere}#ri .cluster-discs{display:grid;grid-template-columns:1fr 1fr;gap:4px}#ri .paired-cluster .cluster-link{padding:4px 2px;background:none;border:0;gap:3px}#ri .paired-cluster .cluster-circle-space{max-width:72px}#ri .paired-cluster .cluster-link strong{font-size:13px}#ri .paired-cluster .cluster-count{color:#bdcde0}#ri .paired-cluster .cluster-link:hover{background:#101b2b} @media(max-width:500px){#ri .cluster-topic{padding:5px 2px}#ri .cluster-topic>strong{font-size:11px}#ri .paired-cluster{gap:4px}#ri .paired-cluster .cluster-link strong{font-size:11px}#ri .paired-cluster .cluster-count{font-size:9px}#ri .problem-root-pair .problem-root{padding:4px}#ri .problem-root-pair .problem-root strong{font-size:11px}#ri .problem-root-pair .problem-root span{font-size:10px}}
 #ri .cluster-disc.low-support-disc{background:transparent;border:1.5px dashed var(--topic-color);opacity:.8}
+
+#ri .packed-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}#ri .packed-pane{background:#0d1725;border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}#ri .packed-pane .problem-root{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:8px;text-align:left;font-size:11px}#ri .packed-pane:first-child .problem-root strong,.agenda-key{color:var(--blue)}#ri .packed-pane:last-child .problem-root strong,.announcement-key{color:var(--orange)}#ri .packed-pane svg{width:100%;height:245px;display:block}#ri .packed-hit{cursor:pointer}#ri .packed-hit:hover circle,#ri .packed-hit:focus circle{stroke:#fff;stroke-width:2.5}#ri .packed-empty{height:245px;display:grid;place-items:center;color:var(--mut)}#ri .packed-key{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,90px) minmax(78px,105px);gap:3px 8px;align-items:center;margin-top:8px;font-size:12px}#ri .packed-key>span:nth-child(-n+3){font-size:11px;font-weight:700}#ri .packed-key .packed-label{border-left:5px solid var(--cluster-color);padding:3px 6px;line-height:1.25}#ri .packed-key .cluster-link{font-size:11px;padding:3px 5px;white-space:nowrap;min-width:0;text-align:right}#ri .cluster-low{opacity:.65;border-style:dashed!important}#ri .packed-key .cluster-link:disabled{opacity:.35}#ri .sankey-heading{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:14px;color:var(--mut)}#ri .sankey-flow{display:grid;grid-template-columns:minmax(0,27fr) minmax(0,46fr) minmax(0,27fr);gap:0;align-items:stretch;margin:6px 0 12px}#ri .sankey-flow svg{display:block;width:100%;height:100%;min-width:0}#ri .sankey-labels{position:relative;min-width:0}#ri .sankey-node{position:absolute;transform:translateY(-50%);width:100%;padding:4px 5px;border-left:3px solid var(--node-color);font-size:11px;line-height:1.15;text-align:left;overflow-wrap:anywhere;background:#101b2b}#ri .sankey-labels:last-child .sankey-node{border-left:1px solid var(--line);border-right:3px solid var(--node-color)}#ri .sankey-node small{display:block;color:var(--mut);font-size:10px;margin-top:3px}#ri .sankey-hit{cursor:pointer}#ri .sankey-hit:hover path,#ri .sankey-hit:focus path{opacity:1;stroke:#edf5ff;stroke-width:.3}#ri .sankey-details{display:grid;gap:5px;margin:7px 0}#ri .sankey-details button{text-align:left;font-size:11px}#ri .sankey-details small{display:block;color:var(--mut)}
+@media(max-width:600px){#ri .packed-panes{grid-template-columns:1fr}#ri .packed-pane svg,#ri .packed-empty{height:205px}#ri .packed-key{grid-template-columns:minmax(0,1fr) 65px 78px;gap:3px 4px;font-size:11px}#ri .packed-key>span:nth-child(-n+3){font-size:10px}#ri .sankey-flow{grid-template-columns:minmax(0,34fr) minmax(0,32fr) minmax(0,34fr)}#ri .sankey-node{font-size:10px;padding:3px;line-height:1.15}}
+
 </style>
 <div id="ri"><div class="content">
 <div class="eyebrow">AWS re:Invent 2026 · Persona intelligence</div>
@@ -77,31 +81,69 @@ const SVGNS='http://www.w3.org/2000/svg';
 function sv(name,attrs={},value){const e=document.createElementNS(SVGNS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(value!==undefined)e.textContent=value;return e}
 function svgHit(node,t,k,ctx,n,keys=[t.key]){const b=sv('g',{role:'button',tabindex:0,'aria-label':t.name+' · '+n});Object.assign(b.dataset,{keys:JSON.stringify(keys),source:k,role:ctx.r,count:n,denom:ctx[k].length});b.append(sv('title',{},t.name+' · '+n+' / '+ctx[k].length),node);const click=()=>selectFilter(keys,k,ctx.r===-1?null:ctx.r);b.onclick=click;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}};return b}
 let clusterMode='themes';
+const clusterColors=['#72caff','#ffb15c','#b9a1ff','#6fdfaa','#ff829b','#f3df72','#8bafdf','#c5b7a2'];
+// Place each circle tangent to an already placed circle. Choose the candidate that
+// minimizes the enclosing rectangle, while leaving a constant inter-circle gap.
+function packCluster(items){
+ const placed=[],gap=3;
+ for(const item of items.slice().sort((a,b)=>b.r-a.r)){
+  const r=item.r;if(!placed.length){placed.push({...item,x:0,y:0});continue}
+  let best=null;
+  for(const a of placed)for(let i=0;i<72;i++){
+   const angle=i*Math.PI/36,d=a.r+r+gap,x=a.x+d*Math.cos(angle),y=a.y+d*Math.sin(angle);
+   if(placed.some(b=>Math.hypot(x-b.x,y-b.y)<r+b.r+gap-.01))continue;
+   const q=[...placed,{x,y,r}],w=Math.max(...q.map(b=>b.x+b.r))-Math.min(...q.map(b=>b.x-b.r)),h=Math.max(...q.map(b=>b.y+b.r))-Math.min(...q.map(b=>b.y-b.r)),score=Math.max(w,h)+.4*Math.min(w,h)+.03*Math.hypot(x,y);
+   if(!best||score<best.score)best={...item,x,y,score};
+  }
+  if(best)placed.push(best);
+ }
+ const minX=Math.min(0,...placed.map(b=>b.x-b.r)),maxX=Math.max(0,...placed.map(b=>b.x+b.r)),minY=Math.min(0,...placed.map(b=>b.y-b.r)),maxY=Math.max(0,...placed.map(b=>b.y+b.r));
+ return {placed,w:maxX-minX,h:maxY-minY,cx:(minX+maxX)/2,cy:(minY+maxY)/2};
+}
 function problemClusters(){
- const ctx=scoped(),p=extraPanel('Problem clusters','Which technical themes and topics converge around each engineering challenge? Compare matched tags across the two sources. Circle area = percentage of records addressing that problem which also carry the tag. · '+ctx.name,'problem-clusters');
+ const ctx=scoped(),p=extraPanel('Problem clusters','Explore the constellation of technical themes around each engineering problem. The same colors identify the same tags in both sources. · '+ctx.name,'problem-clusters');
  const actions=el('div',undefined,'map-actions');for(const [v,label] of [['themes','Technical themes'],['topics','Catalog topics']]){const b=el('button',label);b.setAttribute('aria-pressed',clusterMode===v);b.onclick=()=>{clusterMode=v;p.replaceWith(problemClusters())};actions.append(b)}p.append(actions);
- const legend=el('div',undefined,'map-key');for(const [name,color] of [['Session agenda','#72caff'],['Announcements','#ffb15c']]){const x=el('span'),sw=el('i');sw.style.background=color;x.append(sw,document.createTextNode(name));legend.append(x)}p.append(legend);
  const probs=groups('problems').filter(t=>!filters.includes(t.key)).sort((a,b)=>count(ctx,b,sortSource)-count(ctx,a,sortSource)).filter(t=>count(ctx,t,'s')||count(ctx,t,'a')).slice(0,6);
  const topicList=groups(clusterMode).filter(u=>!filters.includes(u.key));
  for(const t of probs){
-  const row=el('section',undefined,'problem-row'),head=el('div',undefined,'problem-row-heading');head.append(el('h3',t.name));
-  const ns=count(ctx,t,'s'),na=count(ctx,t,'a'),root=el('div',undefined,'problem-root-pair');
-  for(const k of ['s','a']){const n=k==='s'?ns:na,b=boundButton(t,k,ctx,n);b.classList.add('problem-root');b.disabled=!n;b.append(el('strong',k==='s'?'Session agenda':'Announcements'),el('span',n+' of '+fmt(ctx[k].length)+' · '+pct(n,ctx[k].length).toFixed(1)+'%'));root.append(b)}
-  head.append(root);row.append(head);
+  const row=el('section',undefined,'problem-row'),ns=count(ctx,t,'s'),na=count(ctx,t,'a');row.append(el('h3',t.name));
   const ts=topicList.filter(u=>eligible(t,u)).map(u=>({u,s:stat(ctx,t,u,'s'),a:stat(ctx,t,u,'a')})).filter(z=>z.s.joint||z.a.joint);
   const ranked=k=>ts.slice().sort((a,b)=>b[k].joint-a[k].joint).filter(z=>z[k].joint);
-  const strength=z=>Math.max(...['s','a'].map(k=>{const q=z[k];return mapQual(q,k)&&q.lift>1?Math.log2(q.lift)*Math.sqrt(q.joint):0}));const distinctive=ts.filter(z=>strength(z)>0).sort((x,y)=>strength(y)-strength(x));const top=[];for(const z of [ranked(sortSource)[0],...distinctive,ranked(sortSource==='s'?'a':'s')[0],...ranked(sortSource)]){if(z&&!top.includes(z))top.push(z);if(top.length===3)break}
-  const cluster=el('div',undefined,'named-cluster paired-cluster');
-  for(const z of top){const box=el('div',undefined,'cluster-topic');box.append(el('strong',z.u.name));const discs=el('div',undefined,'cluster-discs');
-   for(const k of ['s','a']){const n=k==='s'?ns:na,j=z[k].joint,share=n?j/n:0,tag=boundButton({name:t.name+' × '+z.u.name,key:t.key},k,ctx,j,[t.key,z.u.key]);tag.classList.add('cluster-link');tag.disabled=!j;
-    const space=el('span',undefined,'cluster-circle-space'),disc=el('span',undefined,'cluster-disc');
-    disc.style.cssText='--size:'+(Math.sqrt(share)*100)+'%;--topic-color:'+(k==='s'?'#72caff':'#ffb15c');
-    if(!j)disc.classList.add('empty-disc');else if(j<(k==='s'?5:2)||n<5)disc.classList.add('low-support-disc');space.append(disc);tag.append(space,el('strong',n?pct(j,n).toFixed(0)+'%':'—'),el('span',j+' / '+n,'cluster-count'));discs.append(tag)
-   }box.append(discs);cluster.append(box)
-  }row.append(cluster);p.append(row)
+  const strength=z=>Math.max(...['s','a'].map(k=>mapScore(z[k],k))),distinctive=ts.filter(z=>strength(z)>0).sort((x,y)=>strength(y)-strength(x)),top=[];
+  // Include leading tags from both sources, plus distinctive supported associations.
+  for(const z of [...ranked(sortSource).slice(0,2),...ranked(sortSource==='s'?'a':'s').slice(0,2),...distinctive,...ranked(sortSource),...ranked(sortSource==='s'?'a':'s')]){if(z&&!top.includes(z))top.push(z);if(top.length===8)break}
+  const packs={};for(const k of ['s','a']){const n=k==='s'?ns:na;packs[k]=packCluster(top.map((z,i)=>({z,i,r:n?78*Math.sqrt(z[k].joint/n):0})).filter(q=>q.r>0))}
+  const vw=Math.max(180,packs.s.w,packs.a.w)+22,vh=Math.max(150,packs.s.h,packs.a.h)+18,panes=el('div',undefined,'packed-panes');
+  for(const k of ['s','a']){
+   const n=k==='s'?ns:na,pack=packs[k],pane=el('div',undefined,'packed-pane'),b=boundButton(t,k,ctx,n);b.classList.add('problem-root');b.disabled=!n;b.append(el('strong',k==='s'?'Session agenda':'Announcements'),el('span',fmt(n)+' / '+fmt(ctx[k].length)+' · '+pct(n,ctx[k].length).toFixed(1)+'%'));pane.append(b);
+   if(!pack.placed.length){pane.append(el('div',n?'No linked tags':'No matching records','packed-empty'));panes.append(pane);continue}
+   const svg=sv('svg',{viewBox:[-vw/2,-vh/2,vw,vh].join(' '),'aria-label':t.name+' '+(k==='s'?'session':'announcement')+' cluster'});
+   for(const q of pack.placed){
+    const {z,i,r}=q,x=q.x-pack.cx,y=q.y-pack.cy,j=z[k].joint,low=j<(k==='s'?5:2)||n<5,g=sv('g'),color=clusterColors[i];
+    g.append(sv('circle',{cx:x,cy:y,r,fill:low?'#151f2e':color,'fill-opacity':low?1:.83,stroke:color,'stroke-width':1.3,'stroke-dasharray':low?'3 2':'none'}));
+    // Large circles label themselves; the keyed comparison beneath includes every small circle.
+    const name=mapShort[z.u.name]||z.u.name;
+    if(r>=28){
+     const words=name.split(' '),lines=[];let line='';const cap=Math.max(5,Math.floor(r/3.8));
+     for(const w of words){if(line&&(line+' '+w).length>cap){lines.push(line);line=w}else line+=(line?' ':'')+w}if(line)lines.push(line);
+     if(lines.length<=3&&lines.every((l,h)=>Math.hypot(l.length*2.8,Math.abs((h-(lines.length-1)/2)*10-4)+5)<r-4)){
+      lines.forEach((l,h)=>g.append(sv('text',{x,y:y+(h-(lines.length-1)/2)*10-4,'text-anchor':'middle','font-size':9.4,'font-weight':700,fill:low?'#edf5ff':'#0b1422','pointer-events':'none'},l)));
+      g.append(sv('text',{x,y:y+(lines.length-1)/2*10+9,'text-anchor':'middle','font-size':9.2,'font-weight':700,fill:low?'#edf5ff':'#0b1422','pointer-events':'none'},pc(j,n)));
+     }else g.append(sv('text',{x,y:y+3,'text-anchor':'middle','font-size':10,'font-weight':700,fill:low?'#edf5ff':'#0b1422','pointer-events':'none'},pc(j,n)));
+    }else if(r>=12)g.append(sv('text',{x,y:y+3,'text-anchor':'middle','font-size':8.5,'font-weight':700,fill:low?'#edf5ff':'#0b1422','pointer-events':'none'},pc(j,n)));
+    const hit=svgHit(g,{name:t.name+' × '+z.u.name,key:t.key},k,ctx,j,[t.key,z.u.key]);hit.classList.add('packed-hit');svg.append(hit)
+   }
+   pane.append(svg);panes.append(pane)
+  }
+  row.append(panes);
+  const key=el('div',undefined,'packed-key');key.append(el('span','Related '+(clusterMode==='themes'?'theme':'topic')),el('span','Agenda','agenda-key'),el('span','Announcements','announcement-key'));
+  top.forEach((z,i)=>{
+   const label=el('span',z.u.name,'packed-label');label.style.setProperty('--cluster-color',clusterColors[i]);key.append(label);
+   for(const k of ['s','a']){const n=k==='s'?ns:na,j=z[k].joint,b=boundButton({name:t.name+' × '+z.u.name,key:t.key},k,ctx,j,[t.key,z.u.key]);b.classList.add('cluster-link');b.disabled=!j;b.textContent=n?pc(j,n)+' · '+j:'—';if(j&&(j<(k==='s'?5:2)||n<5))b.classList.add('cluster-low');key.append(b)}
+  });row.append(key);p.append(row)
  }
  if(!probs.length)p.append(el('p','No matching problem tags.','note'));
- p.append(el('p','Tags overlap. Each cluster shows the leading tag in the ranking source and the strongest supported associations (lift weighted by joint count), excluding near-equivalent tags. Hollow circles indicate small samples (fewer than 5 joint sessions, 2 joint announcements, or 5 records addressing the problem). All areas use the same 0–100% scale.','note'));return p
+ p.append(el('p','Circle area = share of records addressing this problem that also carry the tag, using one scale within each paired cluster. Up to eight tags, selected by prevalence and supported lift. Tags overlap, so shares can exceed 100%. Dashed outlines and muted figures flag small samples (under 5 joint sessions, 2 joint announcements, or 5 records addressing the problem). Click any circle or figure for evidence.','note'));return p
 }
 function correlationMosaic(){
  const ctx=scoped(),p=extraPanel('Correlation mosaic','All-to-all associations among prominent problems, themes and catalog topics, including tags linked by strong supported associations. Color = lift; darker cells have insufficient overlap. Select a cell to filter both sources. · '+ctx.name,'correlation-mosaic');
@@ -293,11 +335,61 @@ function scatterMap(m,ctx){
  });
  result.append(svg,key);return result
 }
+const sankeySources={};
+function sankeyMap(g,m,ctx,panel,rows){
+ const k=sankeySources[g]||sortSource,actions=el('div',undefined,'map-actions');
+ for(const [v,label] of [['s','Session agenda'],['a','Announcements']]){const b=el('button',label);b.setAttribute('aria-pressed',k===v);b.onclick=()=>{sankeySources[g]=v;panel.replaceWith(relationshipMap(g,rows))};actions.append(b)}
+ panel.append(actions);
+ // The same set of tags is used in either source. Each qualifying record
+ // contributes one unit divided equally among its displayed eligible pairs.
+ // Choose counterpart tags for actual coverage, not just high lift (which can
+ // omit the dominant theme). Keep the same candidates when switching sources.
+ const candidates=groups(mapGroups[g][0]).filter(u=>!filters.includes(u.key)).map(u=>{
+  const pairs=m.r.filter(t=>eligible(t,u)).map(t=>({t,u,s:stat(ctx,t,u,'s'),a:stat(ctx,t,u,'a')}));
+  return {u,pairs,s:pairs.reduce((n,e)=>n+(mapQual(e.s,'s')?e.s.joint:0),0),a:pairs.reduce((n,e)=>n+(mapQual(e.a,'a')?e.a.joint:0),0)};
+ }).filter(c=>c.s||c.a);
+ const chosen=[],rank=v=>candidates.slice().sort((a,b)=>b[v]-a[v]);
+ for(let i=0;i<3;i++)for(const v of ['s','a']){const c=rank(v).find(x=>x[v]&&!chosen.includes(x));if(c)chosen.push(c)}
+ const edges=chosen.flatMap(c=>c.pairs).filter(e=>mapQual(e[k],k)).map(e=>({...e,w:0}));
+ let covered=0;for(const i of ctx[k]){const es=edges.filter(e=>e.t[k].has(i)&&e.u[k].has(i));if(es.length){covered++;for(const e of es)e.w+=1/es.length}}
+ const left=m.r.filter(t=>edges.some(e=>e.t===t)),right=chosen.map(c=>c.u).filter(t=>edges.some(e=>e.u===t));
+ if(!covered){panel.append(el('p','No supported relationships in this source and selection.','note'));return}
+ const mass=(t,key)=>edges.filter(e=>e[key]===t).reduce((a,e)=>a+e.w,0);
+ // Barycentric ordering reduces crossings; widths remain proportional to allocated records.
+ for(let i=0;i<4;i++)for(const [a,b,key,other] of [[right,left,'u','t'],[left,right,'t','u']]){
+  const pos=t=>edges.filter(e=>e[key]===t).reduce((v,e)=>v+e.w*b.indexOf(e[other]),0)/mass(t,key);
+  a.sort((x,y)=>pos(x)-pos(y))
+ }
+ const band=230,scale=band/covered,slotSize=(t,key)=>Math.max(58,mass(t,key)*scale+12),height=Math.max(420,...[[left,'t'],[right,'u']].map(([arr,key])=>arr.reduce((v,t)=>v+slotSize(t,key),0)+24)),layout=(arr,key)=>{
+  const h=arr.reduce((v,t)=>v+Math.max(58,mass(t,key)*scale+12),0),out=new Map();let y=(height-h)/2;
+  for(const t of arr){const n=mass(t,key),slot=Math.max(58,n*scale+12);out.set(t,{y:y+slot/2-n*scale/2,h:n*scale,center:y+slot/2});y+=slot}return out
+ },L=layout(left,'t'),R=layout(right,'u');
+ const flow=el('div',undefined,'sankey-flow'),labelsL=el('div',undefined,'sankey-labels'),labelsR=el('div',undefined,'sankey-labels'),svg=sv('svg',{viewBox:'0 0 100 '+height,preserveAspectRatio:'none','aria-label':'Sankey of '+(k==='s'?'session':'announcement')+' tag combinations'});flow.style.height=height+'px';flow.dataset.covered=covered;flow.dataset.weight=edges.reduce((s,e)=>s+e.w,0);
+ const col=t=>clusterColors[m.r.indexOf(t)%clusterColors.length];
+ const start=new Map(left.map(t=>[t,L.get(t).y])),end=new Map(right.map(t=>[t,R.get(t).y]));
+ for(const t of left)for(const u of right){const e=edges.find(e=>e.t===t&&e.u===u);if(!e)continue;
+  const y=start.get(t),z=end.get(u),h=e.w*scale;start.set(t,y+h);end.set(u,z+h);
+  const d='M 2 '+y+' C 42 '+y+' 58 '+z+' 98 '+z+' L 98 '+(z+h)+' C 58 '+(z+h)+' 42 '+(y+h)+' 2 '+(y+h)+' Z';
+  const path=sv('path',{d,fill:col(t),opacity:.62,'stroke-width':0});
+  const hit=svgHit(path,{name:t.name+' × '+u.name,key:t.key},k,ctx,e[k].joint,[t.key,u.key]);hit.classList.add('sankey-hit');hit.dataset.weight=e.w;hit.querySelector('title').textContent=t.name+' × '+u.name+' · '+e[k].joint+' matching records · '+e.w.toFixed(1)+' allocated';svg.append(hit)
+ }
+ for(const [arr,key,positions,labels,x] of [[left,'t',L,labelsL,0],[right,'u',R,labelsR,98]])for(const t of arr){
+  const z=positions.get(t),c=key==='t'?col(t):'#9eb4c9';svg.append(sv('rect',{x,y:z.y,width:2,height:z.h,fill:c,'pointer-events':'none'}));
+  const b=boundButton(t,k,ctx,count(ctx,t,k));b.classList.add('sankey-node');b.style.top=z.center+'px';b.style.setProperty('--node-color',c);b.append(el('strong',mapShort[t.name]||t.name),el('small',mass(t,key).toFixed(1)+' allocated'));labels.append(b);
+ }
+ const heading=el('div',undefined,'sankey-heading'),names={problems:'Engineering problems',themes:'Technical themes',topics:'Catalog topics',aws:'AWS services',oss:'Open source'};heading.append(el('strong',names[g]),el('strong',names[mapGroups[g][0]]));
+ panel.append(el('p',fmt(covered)+' of '+fmt(ctx[k].length)+' '+(k==='s'?'sessions':'announcements')+' contain at least one supported displayed pair. Wider ribbons indicate more shared coverage.','note'),heading);
+ flow.append(labelsL,svg,labelsR);panel.append(flow);
+ const list=el('details');list.append(el('summary','Inspect '+edges.length+' flows and supporting counts'));const table=el('div',undefined,'sankey-details');
+ for(const e of edges.slice().sort((a,b)=>b.w-a.w)){const b=boundButton({name:e.t.name+' × '+e.u.name,key:e.t.key},k,ctx,e[k].joint,[e.t.key,e.u.key]);b.append(el('strong',e.t.name+' → '+e.u.name),el('small',e.w.toFixed(1)+' allocated · '+e[k].joint+' matching records'));table.append(b)}list.append(table);panel.append(list,el('p','Each included record contributes one unit, divided across its displayed qualifying tag pairs. Node values and ribbon widths show allocated record weight; clicking opens actual matching records. This shows co-occurrence, not causal flow. Minimum pair support: 5 sessions or 2 announcements.','note'))
+}
+
 function relationshipMap(g,rows){
  const ctx=contexts.find(c=>c.r===mapRole)||(contexts.length===1?contexts[0]:{...union,r:-1,name:'All selected audiences (unique records)'});
- const m=mapData(g,rows,ctx),mode=mapModes[g]||'heat',panel=el('section',undefined,'panel map-panel');panel.dataset.group=g;
- const head=el('div',undefined,'map-head'),heading=el('div');heading.append(el('h3',mapGroups[g][1]),el('p',ctx.name+' · '+(mode==='scatter'?'Pairs farthest from the equal-share diagonal':'Same leading tags in both sources; click a cell to see records.'),'note'));head.append(heading);
- const actions=el('div',undefined,'map-actions');for(const [v,label] of [['heat','Heatmap'],['scatter','Source comparison']]){const b=el('button',label);b.dataset.mapMode=v;b.setAttribute('aria-pressed',mode===v);b.onclick=()=>{mapModes[g]=v;panel.replaceWith(relationshipMap(g,rows))};actions.append(b)}head.append(actions);panel.append(head);
+ const m=mapData(g,rows,ctx),mode=mapModes[g]||(g==='problems'?'sankey':'heat'),panel=el('section',undefined,'panel map-panel');panel.dataset.group=g;
+ const head=el('div',undefined,'map-head'),heading=el('div');heading.append(el('h3',mapGroups[g][1]),el('p',ctx.name+' · '+(mode==='scatter'?'Pairs farthest from the equal-share diagonal':mode==='sankey'?'Follow shared coverage from left to right; select a ribbon for evidence.':'Same leading tags in both sources; click a cell to see records.'),'note'));head.append(heading);
+ const actions=el('div',undefined,'map-actions');for(const [v,label] of [['heat','Heatmap'],['scatter','Source comparison'],['sankey','Sankey']]){const b=el('button',label);b.dataset.mapMode=v;b.setAttribute('aria-pressed',mode===v);b.onclick=()=>{mapModes[g]=v;panel.replaceWith(relationshipMap(g,rows))};actions.append(b)}head.append(actions);panel.append(head);
+ if(mode==='sankey'){sankeyMap(g,m,ctx,panel,rows);return panel}
  if(!m.chosen.length){panel.append(el('p','No supported positive associations for these tags and filters.','note'));return panel}
  if(mode==='scatter'){panel.append(el('p','Above diagonal: stronger announcement coverage. Below: stronger agenda coverage. Shares use separate source totals; dots may overlap.','note'),scatterMap(m,ctx));return panel}
  const max=Math.max(1,...m.pairs.flatMap(p=>[p.s.share,p.a.share])),panes=el('div',undefined,'map-panes');panes.append(matrixPane(m,ctx,'s',mode,max),matrixPane(m,ctx,'a',mode,max));panel.append(panes);
