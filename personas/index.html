@@ -25,11 +25,27 @@
 #ri .sankey-three .sankey-node small{font-size:10px;line-height:1.2}
 #ri .sankey-hint{display:none}
 @media(max-width:900px){#ri .sankey-hint{display:block}}
+#ri .comparison-grid.merged{display:block}
+#ri .merged .compare-row{padding:12px 0}
+#ri .merged .compare-label{font-size:15px;margin-bottom:7px}
+#ri .merged .role-pair{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
+#ri .merged .role-pair+.role-pair{border-top:1px solid #233447}
+#ri .merged .role-abbr{font-size:11px;font-weight:750;color:var(--persona)}
+#ri .merged .role-bars{min-width:0}
+#ri .merged .compare-bar{grid-template-columns:55px minmax(0,1fr) minmax(4.5ch,max-content);gap:8px;padding:2px 0}
+#ri .merged .compare-bar .abbr{color:var(--mut);font-weight:600;white-space:nowrap}
+#ri .merged .compare-bar .num{white-space:nowrap;text-align:right}
+#ri .merged .compare-bar[data-source="a"] .fill,#ri .source-swatch.announcement{background:repeating-linear-gradient(135deg,var(--persona) 0 3px,transparent 3px 6px);border:1px solid var(--persona);box-sizing:border-box}
+#ri .merged .compare-bar[data-count="0"] .fill{border:0}
+#ri .source-legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:9px 0}
+#ri .source-legend span{display:flex;align-items:center;gap:6px}
+#ri .source-swatch{--persona:#b9cfe3;background:var(--persona);display:inline-block;width:24px;height:10px;border-radius:2px}
+@media(max-width:500px){#ri .merged .role-pair{grid-template-columns:32px minmax(0,1fr);gap:5px}#ri .merged .compare-bar{grid-template-columns:47px minmax(0,1fr) minmax(4.5ch,max-content);gap:5px}}
 </style>
 <div id="ri"><div class="content">
 <div class="eyebrow">AWS re:Invent 2026 · Persona intelligence</div>
 <p class="muted">1,787 catalog sessions · 120 tracked announcements · snapshot 9 Dec 2026</p>
-<div class="controls"><nav id="personas" aria-label="Compare any number of personas"></nav><div class="sortcontrols"><button id="selectAllRoles" aria-pressed="false">Compare all 7 roles</button><span id="selectionHint" class="selection-hint"></span></div><div id="filters" class="filters"></div><div class="sortcontrols"><span>Rank charts by:</span><button id="sortBoth" aria-pressed="true">Both sources</button><button id="sortSessions" aria-pressed="false">Session agenda</button><button id="sortAnnouncements" aria-pressed="false">Announcements</button><span id="sortHint"></span></div><div class="sortcontrols"><label class="map-scope-label" for="mapScope">Relationship chart audience:</label><select id="mapScope"></select></div></div>
+<div class="controls"><nav id="personas" aria-label="Compare any number of personas"></nav><div class="sortcontrols"><button id="selectAllRoles" aria-pressed="false">Compare all 7 roles</button><span id="selectionHint" class="selection-hint"></span></div><div id="filters" class="filters"></div><div class="sortcontrols"><span>Show & rank bars by:</span><button id="sortBoth" aria-pressed="true">Both sources</button><button id="sortSessions" aria-pressed="false">Session agenda</button><button id="sortAnnouncements" aria-pressed="false">Announcements</button><span id="sortHint"></span></div><div class="sortcontrols"><label class="map-scope-label" for="mapScope">Relationship chart audience:</label><select id="mapScope"></select></div></div>
 <header class="hero"><div class="eyebrow" id="role"></div><h1 id="headline"></h1><p id="story" class="story"></p><div id="cards" class="summary"></div></header>
 <div class="board"><main class="boardmain"><div id="charts"></div></main>
 <aside class="panel list" id="listing"><div class="sidehead"><h2>Source & relationship explorer</h2><div class="sourcepick"><button id="allSessions">Sessions</button><button id="allAnnouncements">Announcements</button><button id="allRelationships">Correlations</button></div><label class="muted" for="scope">Audience scope</label><select id="scope"></select><h3 id="listtitle"></h3><p class="note" id="listmeta"></p>
@@ -293,6 +309,34 @@ function chart(group,k,rows,title,max){
  contexts.forEach(ctx=>{const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');b.style.setProperty('--persona',ctx.color);b.dataset.key=t.key;b.dataset.role=ctx.r;b.dataset.source=k;b.dataset.count=n;b.dataset.denom=ctx[k].length;
  const track=el('span',undefined,'track'),fill=el('span',undefined,'fill');fill.style.display='block';fill.style.width=(v/max*100)+'%';track.append(fill);b.append(el('span',ctx.short,'abbr'),track,el('span',ctx[k].length?Math.round(v)+'%':'—','num'));b.title=ctx.name+': '+n+' of '+ctx[k].length;b.setAttribute('aria-label',ctx.name+' · '+t.name+': '+n+' '+(k==='s'?'sessions':'announcements'));b.onclick=()=>selectFilter([t.key],k,ctx.r);row.append(b)});panel.append(row)});return panel
 }
+function mergedChart(group,rows,max,keys){
+ const panel=el('section',undefined,'panel merged-panel');panel.dataset.sources=keys.join(',');
+ panel.append(el('p','Share of each audience’s records in each source. Click a bar for its matching evidence.','note'),legend());
+ const sourceLegend=el('div',undefined,'source-legend');
+ for(const k of keys){const entry=el('span'),mark=el('i',undefined,'source-swatch'+(k==='a'?' announcement':''));entry.append(mark,document.createTextNode(k==='s'?'Session agenda (solid)':'Announcements (striped)'));sourceLegend.append(entry)}
+ panel.append(sourceLegend,el('div','Scale: 0–'+max+'%','scale'));
+ if(!rows.length){panel.append(el('p','No matching tags in the selected source(s).','note'));return panel}
+ for(const t of rows){
+  const row=el('div',undefined,'compare-row'),label=el('div',t.name,'compare-label');
+  if(sortSource==='both'){const score=Math.max(...contexts.map(c=>rankShare(c,t,'both')));row.dataset.combinedRank=score;label.append(el('span','Combined '+score.toFixed(1)+'%','combined-rank'))}
+  row.append(label);
+  for(const ctx of contexts){
+   const pair=el('div',undefined,'role-pair'),bars=el('div',undefined,'role-bars');pair.style.setProperty('--persona',ctx.color);
+   pair.append(el('span',ctx.short,'role-abbr'),bars);
+   for(const k of keys){
+    const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');b.style.setProperty('--persona',ctx.color);
+    Object.assign(b.dataset,{key:t.key,role:ctx.r,source:k,count:n,denom:ctx[k].length});
+    const track=el('span',undefined,'track'),fill=el('span',undefined,'fill');fill.style.display='block';fill.style.width=(v/max*100)+'%';track.append(fill);
+    b.append(el('span',k==='s'?'Agenda':'Ann.','abbr'),track,el('span',ctx[k].length?Math.round(v)+'%':'—','num'));
+    const detail=ctx.name+' · '+t.name+' · '+(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length;
+    b.title=detail;b.setAttribute('aria-label',detail);b.onclick=()=>selectFilter([t.key],k,ctx.r);bars.append(b)
+   }
+   row.append(pair)
+  }
+  panel.append(row)
+ }
+ return panel
+}
 const mapShort={'Sovereignty & compliance':'Sovereignty','RAG & knowledge bases':'RAG / KBs','Identity & zero trust':'Identity / zero trust','Agent evals & tracing':'Agent evals / tracing','Modernization & migration':'Migration','Migration & Modernization':'Migration','AI governance & safety':'AI governance','AI-assisted development':'AI-assisted dev','Lakehouse & data platform':'Lakehouse','Generative AI / LLMs':'GenAI / LLMs','Training & inference':'Training / inference','Application Integration':'App integration','Artificial Intelligence':'AI','Networking & Content Delivery':'Networking / CDN','Hybrid Cloud & Multicloud':'Hybrid / multicloud','Security & Identity':'Security / identity','Improve performance & latency':'Performance','Get AI into production':'AI in production','Govern AI & stay compliant':'AI governance','Get data ready for AI':'AI-ready data','Modernize legacy systems':'Modernization','Gain visibility into systems':'Visibility','Keep systems reliable':'Reliability','Secure systems & AI':'Security','Improve customer experience':'Customer experience','Build skills & drive change':'Skills / change','Ship software faster':'Faster delivery'};
 const mapModes={},mapColors=['#26394d','#30536b','#216d85','#157e81','#128568'],mapGroups={problems:['themes','Technical themes linked to engineering problems'],themes:['topics','Topic clusters within technical themes'],topics:['themes','Technical themes within catalog topics'],aws:['problems','Engineering problems associated with AWS services'],oss:['problems','Engineering problems associated with open source']};
 let mapRole=null;
@@ -436,8 +480,10 @@ function renderCharts(){
  const root=$('charts');root.replaceChildren();const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=sortSource==='both'?(contexts.length>1?'Highest persona mean of the two source shares':'Mean of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
  for(const [g,title] of [['problems','Engineering problems'],['themes','Technical themes'],['topics','Catalog topics'],['aws','AWS services'],['oss','Open source & standards']]){
   const share=(t,k)=>Math.max(...contexts.map(c=>rankShare(c,t,k))),other=sortSource==='s'?'a':'s';
-  const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>x.score>0||x.other>0).sort((a,b)=>b.score-a.score||b.other-a.other||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
-  root.append(el('h2',title,'section-title'),el('p','Top tags ranked by '+(sortSource==='both'?'mean of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · descending, same order in both charts'+(sortSource==='both'?' (combined score shown on each row; highest persona mean when comparing roles).':''),'sortnote'));const grid=el('div',undefined,'comparison-grid');const max=ceiling(Math.max(0,...rows.flatMap(t=>contexts.flatMap(ctx=>['s','a'].map(k=>pct(count(ctx,t,k),ctx[k].length))))));grid.append(chart(g,'s',rows,'Session agenda',max),chart(g,'a',rows,'Announcements',max));root.append(grid,relationshipMap(g,rows));if(g==='problems')root.append(problemClusters());if(g==='topics')root.append(announcementsByTopic())
+  const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.other-a.other||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
+  const keys=sortSource==='both'?['s','a']:[sortSource];
+  root.append(el('h2',title,'section-title'),el('p','Ranked by '+(sortSource==='both'?'mean of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · descending'+(sortSource==='both'?' (highest persona mean when comparing roles).':''),'sortnote'));
+  const grid=el('div',undefined,'comparison-grid merged'),max=ceiling(Math.max(0,...rows.flatMap(t=>contexts.flatMap(ctx=>keys.map(k=>pct(count(ctx,t,k),ctx[k].length))))));grid.append(mergedChart(g,rows,max,keys));root.append(grid,relationshipMap(g,rows));if(g==='problems')root.append(problemClusters());if(g==='topics')root.append(announcementsByTopic())
  }
  root.append(correlationMosaic(),technologyNetwork());
 }
@@ -460,7 +506,7 @@ function render(){
  $('headline').textContent=filters.length?'Explore '+filters.map(k=>byKey.get(k).name).join(' + '):st?st[0]:'Compare what matters to each audience';
  $('story').textContent=filters.length?'All charts and relationships are recalculated within the selected tags and each audience.':st?st[1]:'Compare engineering priorities and where AWS announcements reinforce or diverge from the agenda. Personas overlap; each series uses its own denominator.';
  for(const [id,items,fn] of [['cards',contexts,card]]){const target=$(id);target.style.setProperty('--cols',Math.min(4,contexts.length));target.replaceChildren(...items.map(fn))}
- renderCharts();renderList();$('method').textContent='Current selection: '+fmt(union.s.length)+' unique sessions and '+fmt(union.a.length)+' unique announcements. All charts show each audience separately; records may belong to multiple audiences. Board filters combine using AND. Each paired session and announcement panel shares a percentage axis, and percentages use separate source denominators.';
+ renderCharts();renderList();$('method').textContent='Current selection: '+fmt(union.s.length)+' unique sessions and '+fmt(union.a.length)+' unique announcements. All charts show each audience separately; records may belong to multiple audiences. Board filters combine using AND. Grouped bars share a percentage axis and use separate source denominators; solid = sessions, striped = announcements. The main bar chart source selector controls visibility and ranking; source-specific and relationship visualizations retain their own scopes.';
 }
 [['All audiences',-1],...P.map((p,i)=>[p[0],i])].forEach(([name,r])=>{const b=el('button',name);b.onclick=()=>{if(r===-1){selected=[];filters=[];}else if(selected.includes(r))selected=selected.filter(x=>x!==r);else selected.push(r);selected.sort((a,b)=>a-b);evidenceRole=null;limit=18;render()};$('personas').append(b)});
 $('mapScope').onchange=e=>{mapRole=e.target.value==='union'?null:Number(e.target.value);renderCharts()};$('selectAllRoles').onclick=()=>{selected=Array.from({length:P.length},(_,i)=>i);evidenceRole=null;limit=18;render()};$('sortBoth').onclick=()=>{sortSource='both';renderCharts()};$('sortSessions').onclick=()=>{sortSource='s';renderCharts()};$('sortAnnouncements').onclick=()=>{sortSource='a';renderCharts()};$('allSessions').onclick=()=>{source='s';limit=18;renderList()};$('allAnnouncements').onclick=()=>{source='a';limit=18;renderList()};$('allRelationships').onclick=()=>{source='r';relationLimit=12;renderList()};$('scope').onchange=e=>{evidenceRole=e.target.value==='union'?null:Number(e.target.value);limit=18;relationLimit=12;renderList()};$('relationMode').onchange=$('pairKind').onchange=()=>{relationLimit=12;renderList()};$('clearEvidence').onclick=()=>{$('search').value='';limit=18;renderList()};$('search').oninput=()=>{limit=18;renderList()};$('more').onclick=()=>{if(source==='r')relationLimit+=12;else limit+=30;renderList()};render();
