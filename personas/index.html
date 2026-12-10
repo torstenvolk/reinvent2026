@@ -28,19 +28,22 @@
 #ri .comparison-grid.merged{display:block}
 #ri .merged .compare-row{padding:12px 0}
 #ri .merged .compare-label{font-size:15px;margin-bottom:7px}
-#ri .merged .role-pair{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
-#ri .merged .role-pair+.role-pair{border-top:1px solid #233447}
+#ri .merged .role-pair{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(12ch,max-content);gap:8px;align-items:center;padding:3px 0}
 #ri .merged .role-abbr{font-size:11px;font-weight:750;color:var(--persona)}
-#ri .merged .role-bars{min-width:0}
-#ri .merged .compare-bar{grid-template-columns:55px minmax(0,1fr) minmax(4.5ch,max-content);gap:8px;padding:2px 0}
-#ri .merged .compare-bar .abbr{color:var(--mut);font-weight:600;white-space:nowrap}
-#ri .merged .compare-bar .num{white-space:nowrap;text-align:right}
-#ri .merged .compare-bar[data-source="a"] .fill,#ri .source-swatch.announcement{background:repeating-linear-gradient(135deg,var(--persona) 0 3px,transparent 3px 6px);border:1px solid var(--persona);box-sizing:border-box}
-#ri .merged .compare-bar[data-count="0"] .fill{border:0}
+#ri .merged .role-bars{min-width:0;display:flex;height:20px;background:#24364b;border-radius:4px}
+#ri .merged .compare-bar{display:block;flex:none;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:var(--persona);overflow:hidden;text-align:center;color:#101b2b;box-shadow:inset -1px 0 #152235}
+#ri .merged .compare-bar[data-source="a"]{background:repeating-linear-gradient(135deg,var(--persona) 0 4px,color-mix(in srgb,var(--persona) 65%,#101b2b) 4px 8px)}
+#ri .merged .compare-bar:hover,#ri .merged .compare-bar:focus-visible{outline:2px solid white;outline-offset:-2px;z-index:1}
+#ri .merged .compare-bar[data-count="0"]{visibility:hidden}
+#ri .merged .role-values{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+#ri .merged .role-values button{display:inline-block;min-width:5ch;padding:2px;border:0;background:transparent;text-align:right;font-size:inherit;white-space:nowrap}
+#ri .merged .role-values .value-a{color:var(--persona)}
+#ri .merged-panel:not([data-sources="s,a"]) .role-pair{grid-template-columns:42px minmax(0,1fr) minmax(5ch,max-content)}
 #ri .source-legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:9px 0}
 #ri .source-legend span{display:flex;align-items:center;gap:6px}
 #ri .source-swatch{--persona:#b9cfe3;background:var(--persona);display:inline-block;width:24px;height:10px;border-radius:2px}
-@media(max-width:500px){#ri .merged .role-pair{grid-template-columns:32px minmax(0,1fr);gap:5px}#ri .merged .compare-bar{grid-template-columns:47px minmax(0,1fr) minmax(4.5ch,max-content);gap:5px}}
+#ri .source-swatch.announcement{background:repeating-linear-gradient(135deg,var(--persona) 0 4px,#53667b 4px 8px)}
+@media(max-width:500px){#ri .merged .role-pair{grid-template-columns:32px minmax(0,1fr) minmax(10ch,max-content);gap:4px}#ri .merged-panel:not([data-sources="s,a"]) .role-pair{grid-template-columns:32px minmax(0,1fr) minmax(5ch,max-content)}#ri .merged .role-values{gap:3px;font-size:10px}#ri .merged .role-values button{min-width:4.5ch}}
 </style>
 <div id="ri"><div class="content">
 <div class="eyebrow">AWS re:Invent 2026 · Persona intelligence</div>
@@ -309,27 +312,31 @@ function chart(group,k,rows,title,max){
  contexts.forEach(ctx=>{const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');b.style.setProperty('--persona',ctx.color);b.dataset.key=t.key;b.dataset.role=ctx.r;b.dataset.source=k;b.dataset.count=n;b.dataset.denom=ctx[k].length;
  const track=el('span',undefined,'track'),fill=el('span',undefined,'fill');fill.style.display='block';fill.style.width=(v/max*100)+'%';track.append(fill);b.append(el('span',ctx.short,'abbr'),track,el('span',ctx[k].length?Math.round(v)+'%':'—','num'));b.title=ctx.name+': '+n+' of '+ctx[k].length;b.setAttribute('aria-label',ctx.name+' · '+t.name+': '+n+' '+(k==='s'?'sessions':'announcements'));b.onclick=()=>selectFilter([t.key],k,ctx.r);row.append(b)});panel.append(row)});return panel
 }
+function stackShare(ctx,t,k){return k==='both'?rankShare(ctx,t,'s')+rankShare(ctx,t,'a'):rankShare(ctx,t,k)}
+function stackCeiling(v){return v<=100?ceiling(v):Math.min(200,Math.ceil(v/20)*20)}
 function mergedChart(group,rows,max,keys){
  const panel=el('section',undefined,'panel merged-panel');panel.dataset.sources=keys.join(',');
- panel.append(el('p','Share of each audience’s records in each source. Click a bar for its matching evidence.','note'),legend());
+ panel.append(el('p',keys.length===2?'Each persona has one stacked bar. The two segments show separate source percentages; total length is their sum in percentage points, not a share of pooled records.':'Share of each audience’s records in the selected source.','note'),legend());
  const sourceLegend=el('div',undefined,'source-legend');
  for(const k of keys){const entry=el('span'),mark=el('i',undefined,'source-swatch'+(k==='a'?' announcement':''));entry.append(mark,document.createTextNode(k==='s'?'Session agenda (solid)':'Announcements (striped)'));sourceLegend.append(entry)}
- panel.append(sourceLegend,el('div','Scale: 0–'+max+'%','scale'));
+ panel.append(sourceLegend,el('div','Scale: 0–'+max+(keys.length===2?' pp · values: agenda / announcements':'%'),'scale'));
  if(!rows.length){panel.append(el('p','No matching tags in the selected source(s).','note'));return panel}
  for(const t of rows){
   const row=el('div',undefined,'compare-row'),label=el('div',t.name,'compare-label');
-  if(sortSource==='both'){const score=Math.max(...contexts.map(c=>rankShare(c,t,'both')));row.dataset.combinedRank=score;label.append(el('span','Combined '+score.toFixed(1)+'%','combined-rank'))}
+  if(sortSource==='both'){const score=Math.max(...contexts.map(c=>stackShare(c,t,'both')));row.dataset.combinedRank=score;label.append(el('span','Combined '+score.toFixed(1)+' pp','combined-rank'))}
   row.append(label);
   for(const ctx of contexts){
-   const pair=el('div',undefined,'role-pair'),bars=el('div',undefined,'role-bars');pair.style.setProperty('--persona',ctx.color);
-   pair.append(el('span',ctx.short,'role-abbr'),bars);
+   const pair=el('div',undefined,'role-pair'),bars=el('div',undefined,'role-bars'),values=el('div',undefined,'role-values');pair.style.setProperty('--persona',ctx.color);
+   pair.append(el('span',ctx.short,'role-abbr'),bars,values);
    for(const k of keys){
-    const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');b.style.setProperty('--persona',ctx.color);
+    const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');
     Object.assign(b.dataset,{key:t.key,role:ctx.r,source:k,count:n,denom:ctx[k].length});
-    const track=el('span',undefined,'track'),fill=el('span',undefined,'fill');fill.style.display='block';fill.style.width=(v/max*100)+'%';track.append(fill);
-    b.append(el('span',k==='s'?'Agenda':'Ann.','abbr'),track,el('span',ctx[k].length?Math.round(v)+'%':'—','num'));
-    const detail=ctx.name+' · '+t.name+' · '+(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length;
-    b.title=detail;b.setAttribute('aria-label',detail);b.onclick=()=>selectFilter([t.key],k,ctx.r);bars.append(b)
+    b.style.width=(v/max*100)+'%';
+    const val=el('button',ctx[k].length?Math.round(v)+'%':'—','value-'+k);
+    val.title=(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length;
+    values.append(val);
+    const detail=ctx.name+' · '+t.name+' · '+(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length+' ('+v.toFixed(1)+'%)';
+    b.title=detail;b.setAttribute('aria-label',detail);b.onclick=()=>selectFilter([t.key],k,ctx.r);val.setAttribute('aria-label',detail);val.onclick=b.onclick;bars.append(b)
    }
    row.append(pair)
   }
@@ -477,13 +484,13 @@ function relationshipMap(g,rows){
 }
 
 function renderCharts(){
- const root=$('charts');root.replaceChildren();const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=sortSource==='both'?(contexts.length>1?'Highest persona mean of the two source shares':'Mean of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
+ const root=$('charts');root.replaceChildren();const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=sortSource==='both'?(contexts.length>1?'Highest persona sum of source shares':'Sum of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
  for(const [g,title] of [['problems','Engineering problems'],['themes','Technical themes'],['topics','Catalog topics'],['aws','AWS services'],['oss','Open source & standards']]){
-  const share=(t,k)=>Math.max(...contexts.map(c=>rankShare(c,t,k))),other=sortSource==='s'?'a':'s';
+  const share=(t,k)=>Math.max(...contexts.map(c=>stackShare(c,t,k))),other=sortSource==='s'?'a':'s';
   const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.other-a.other||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
   const keys=sortSource==='both'?['s','a']:[sortSource];
-  root.append(el('h2',title,'section-title'),el('p','Ranked by '+(sortSource==='both'?'mean of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · descending'+(sortSource==='both'?' (highest persona mean when comparing roles).':''),'sortnote'));
-  const grid=el('div',undefined,'comparison-grid merged'),max=ceiling(Math.max(0,...rows.flatMap(t=>contexts.flatMap(ctx=>keys.map(k=>pct(count(ctx,t,k),ctx[k].length))))));grid.append(mergedChart(g,rows,max,keys));root.append(grid,relationshipMap(g,rows));if(g==='problems')root.append(problemClusters());if(g==='topics')root.append(announcementsByTopic())
+  root.append(el('h2',title,'section-title'),el('p','Ranked by '+(sortSource==='both'?'sum of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · descending'+(sortSource==='both'?' (highest persona total when comparing roles).':''),'sortnote'));
+  const grid=el('div',undefined,'comparison-grid merged'),max=stackCeiling(Math.max(0,...rows.flatMap(t=>contexts.map(ctx=>stackShare(ctx,t,sortSource)))));grid.append(mergedChart(g,rows,max,keys));root.append(grid,relationshipMap(g,rows));if(g==='problems')root.append(problemClusters());if(g==='topics')root.append(announcementsByTopic())
  }
  root.append(correlationMosaic(),technologyNetwork());
 }
@@ -506,7 +513,7 @@ function render(){
  $('headline').textContent=filters.length?'Explore '+filters.map(k=>byKey.get(k).name).join(' + '):st?st[0]:'Compare what matters to each audience';
  $('story').textContent=filters.length?'All charts and relationships are recalculated within the selected tags and each audience.':st?st[1]:'Compare engineering priorities and where AWS announcements reinforce or diverge from the agenda. Personas overlap; each series uses its own denominator.';
  for(const [id,items,fn] of [['cards',contexts,card]]){const target=$(id);target.style.setProperty('--cols',Math.min(4,contexts.length));target.replaceChildren(...items.map(fn))}
- renderCharts();renderList();$('method').textContent='Current selection: '+fmt(union.s.length)+' unique sessions and '+fmt(union.a.length)+' unique announcements. All charts show each audience separately; records may belong to multiple audiences. Board filters combine using AND. Grouped bars share a percentage axis and use separate source denominators; solid = sessions, striped = announcements. The main bar chart source selector controls visibility and ranking; source-specific and relationship visualizations retain their own scopes.';
+ renderCharts();renderList();$('method').textContent='Current selection: '+fmt(union.s.length)+' unique sessions and '+fmt(union.a.length)+' unique announcements. All charts show each audience separately; records may belong to multiple audiences. Board filters combine using AND. Stacked bars use separate source denominators; solid = sessions, striped = announcements. Combined bar length is the sum of the separate percentages in percentage points, not a pooled percentage. Missing sources show a dash and add zero width. The main bar chart source selector controls visibility and ranking; source-specific and relationship visualizations retain their own scopes.';
 }
 [['All audiences',-1],...P.map((p,i)=>[p[0],i])].forEach(([name,r])=>{const b=el('button',name);b.onclick=()=>{if(r===-1){selected=[];filters=[];}else if(selected.includes(r))selected=selected.filter(x=>x!==r);else selected.push(r);selected.sort((a,b)=>a-b);evidenceRole=null;limit=18;render()};$('personas').append(b)});
 $('mapScope').onchange=e=>{mapRole=e.target.value==='union'?null:Number(e.target.value);renderCharts()};$('selectAllRoles').onclick=()=>{selected=Array.from({length:P.length},(_,i)=>i);evidenceRole=null;limit=18;render()};$('sortBoth').onclick=()=>{sortSource='both';renderCharts()};$('sortSessions').onclick=()=>{sortSource='s';renderCharts()};$('sortAnnouncements').onclick=()=>{sortSource='a';renderCharts()};$('allSessions').onclick=()=>{source='s';limit=18;renderList()};$('allAnnouncements').onclick=()=>{source='a';limit=18;renderList()};$('allRelationships').onclick=()=>{source='r';relationLimit=12;renderList()};$('scope').onchange=e=>{evidenceRole=e.target.value==='union'?null:Number(e.target.value);limit=18;relationLimit=12;renderList()};$('relationMode').onchange=$('pairKind').onchange=()=>{relationLimit=12;renderList()};$('clearEvidence').onclick=()=>{$('search').value='';limit=18;renderList()};$('search').oninput=()=>{limit=18;renderList()};$('more').onclick=()=>{if(source==='r')relationLimit+=12;else limit+=30;renderList()};render();
