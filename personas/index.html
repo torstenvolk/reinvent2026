@@ -48,6 +48,17 @@
 #ri .source-swatch{--persona:#b9cfe3;background:var(--persona);display:inline-block;width:24px;height:10px;border-radius:2px}
 #ri .source-swatch.announcement{background:repeating-linear-gradient(135deg,var(--persona) 0 4px,#53667b 4px 8px)}
 @media(max-width:500px){#ri .merged .role-pair{grid-template-columns:32px minmax(0,1fr) minmax(10ch,max-content);gap:4px}#ri .merged-panel:not([data-sources="s,a"]) .role-pair{grid-template-columns:32px minmax(0,1fr) minmax(5ch,max-content)}#ri .merged .role-values{gap:3px;font-size:10px}#ri .merged .role-values button{min-width:4.5ch}}
+/* Reserve space beyond the filled stack for a direct total at its endpoint. */
+#ri .merged-panel[data-sources="s,a"] .role-bars{position:relative;margin-right:78px}
+#ri .merged .stack-total{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;color:#fff;font-size:15px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none;padding:1px 3px;background:#142031;border-radius:3px}
+@media(max-width:500px){
+ #ri .merged-panel[data-sources="s,a"] .role-pair{grid-template-columns:32px minmax(0,1fr);row-gap:1px}
+ #ri .merged-panel[data-sources="s,a"] .role-bars{margin-right:70px}
+ #ri .merged-panel[data-sources="s,a"] .stack-total{font-size:14px}
+ #ri .merged-panel[data-sources="s,a"] .role-values{grid-column:2;justify-content:flex-start;gap:8px}
+ #ri .merged-panel[data-sources="s,a"] .role-values button.label-inside{display:none}
+ #ri .merged-panel[data-sources="s,a"] .role-values:not(:has(button:not(.label-inside))){display:none}
+}
 /* Compact sticky toolbar: menus overlay content rather than pushing charts down. */
 #ri .controls{position:sticky;top:0;display:flex;align-items:center;gap:7px;padding:7px 0;z-index:10;isolation:isolate}
 #ri .toolmenu{position:relative;min-width:0;flex:0 1 auto;margin:0}
@@ -368,7 +379,7 @@ function mergedChart(group,rows,max,keys){
  panel.append(el('p',keys.length===2?'Each persona has one stacked bar. The two segments show separate source percentages; total length is their sum in percentage points, not a share of pooled records.':'Share of each audience’s records in the selected source.','note'),legend());
  const sourceLegend=el('div',undefined,'source-legend');
  for(const k of keys){const entry=el('span'),mark=el('i',undefined,'source-swatch'+(k==='a'?' announcement':''));entry.append(mark,document.createTextNode(k==='s'?'Session agenda (solid)':'Announcements (striped)'));sourceLegend.append(entry)}
- panel.append(sourceLegend,el('div','Scale: 0–'+max+(keys.length===2?' pp · S = sessions, A = announcements (small segments labeled at right)':'%'),'scale'));
+ panel.append(sourceLegend,el('div','Scale: 0–'+max+(keys.length===2?' pp · S = sessions, A = announcements (small segment labels outside the bar)':'%'),'scale'));
  if(!rows.length){panel.append(el('p','No matching tags in the selected source(s).','note'));return panel}
  for(const t of rows){
   const row=el('div',undefined,'compare-row'),label=el('div',t.name,'compare-label');
@@ -389,6 +400,10 @@ function mergedChart(group,rows,max,keys){
     values.append(val);
     const detail=ctx.name+' · '+t.name+' · '+(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length+' ('+v.toFixed(1)+'%)';
     b.title=detail;b.setAttribute('aria-label',detail);b.onclick=()=>selectFilter([t.key],k,ctx.r);val.setAttribute('aria-label',detail);val.onclick=b.onclick;bars.append(b)
+   }
+   if(keys.length===2){
+    const total=stackShare(ctx,t,'both'),end=el('span',total.toFixed(1)+' pp','stack-total');
+    end.style.left='calc('+total/max*100+'% + 4px)';end.dataset.total=total;end.title='Combined agenda + announcement share: '+total.toFixed(1)+' percentage points';bars.append(end);
    }
    row.append(pair);segmentObserver.observe(bars)
   }
