@@ -30,14 +30,18 @@
 #ri .merged .compare-label{font-size:15px;margin-bottom:7px}
 #ri .merged .role-pair{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(12ch,max-content);gap:8px;align-items:center;padding:3px 0}
 #ri .merged .role-abbr{font-size:11px;font-weight:750;color:var(--persona)}
-#ri .merged .role-bars{min-width:0;display:flex;height:20px;background:#24364b;border-radius:4px}
-#ri .merged .compare-bar{display:block;flex:none;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:var(--persona);overflow:hidden;text-align:center;color:#101b2b;box-shadow:inset -1px 0 #152235}
+#ri .merged .role-bars{min-width:0;display:flex;height:23px;background:#24364b;border-radius:4px}
+#ri .merged .compare-bar{display:flex;align-items:center;justify-content:center;flex:none;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:var(--persona);overflow:hidden;text-align:center;color:#101b2b;box-shadow:inset -1px 0 #152235}
 #ri .merged .compare-bar[data-source="a"]{background:repeating-linear-gradient(135deg,var(--persona) 0 4px,color-mix(in srgb,var(--persona) 65%,#101b2b) 4px 8px)}
 #ri .merged .compare-bar:hover,#ri .merged .compare-bar:focus-visible{outline:2px solid white;outline-offset:-2px;z-index:1}
 #ri .merged .compare-bar[data-count="0"]{visibility:hidden}
 #ri .merged .role-values{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 #ri .merged .role-values button{display:inline-block;min-width:5ch;padding:2px;border:0;background:transparent;text-align:right;font-size:inherit;white-space:nowrap}
 #ri .merged .role-values .value-a{color:var(--persona)}
+#ri .merged .segment-value{flex:none;white-space:nowrap;visibility:hidden;font-size:11px;font-weight:800;line-height:15px;padding:0 3px;border-radius:2px;font-variant-numeric:tabular-nums;color:#101b2b;background:var(--persona);pointer-events:none}
+#ri .merged .compare-bar.label-fits .segment-value{visibility:visible}
+#ri .merged .role-values button.label-inside{visibility:hidden}
+#ri .merged .role-values button{font-weight:650}
 #ri .merged-panel:not([data-sources="s,a"]) .role-pair{grid-template-columns:42px minmax(0,1fr) minmax(5ch,max-content)}
 #ri .source-legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:9px 0}
 #ri .source-legend span{display:flex;align-items:center;gap:6px}
@@ -348,12 +352,23 @@ function stackShare(ctx,t,k){return k==='both'?rankShare(ctx,t,'s')+rankShare(ct
 function personaRank(t,k){const ctx=contexts.find(c=>c.r===rankPersona);return ctx?stackShare(ctx,t,k):Math.max(0,...contexts.map(c=>stackShare(c,t,k)))}
 function rankPersonaName(){return contexts.find(c=>c.r===rankPersona)?.name||(contexts.length>1?'Highest selected persona':contexts[0].name)}
 function stackCeiling(v){return v<=100?ceiling(v):Math.min(200,Math.ceil(v/20)*20)}
+// Keep direct labels only when the entire value and its padding fit the segment.
+const segmentObserver=new ResizeObserver(entries=>{
+ for(const {target:track} of entries){
+  if(!track.isConnected)continue;
+  for(const b of track.querySelectorAll('.compare-bar')){
+   const label=b.querySelector('.segment-value'),fallback=track.nextElementSibling.querySelector('.value-'+b.dataset.source);
+   const fits=Number(b.dataset.count)>0&&b.getBoundingClientRect().width>=label.getBoundingClientRect().width+6;
+   b.classList.toggle('label-fits',fits);fallback.classList.toggle('label-inside',fits)
+  }
+ }
+});
 function mergedChart(group,rows,max,keys){
  const panel=el('section',undefined,'panel merged-panel');panel.dataset.sources=keys.join(',');
  panel.append(el('p',keys.length===2?'Each persona has one stacked bar. The two segments show separate source percentages; total length is their sum in percentage points, not a share of pooled records.':'Share of each audience’s records in the selected source.','note'),legend());
  const sourceLegend=el('div',undefined,'source-legend');
  for(const k of keys){const entry=el('span'),mark=el('i',undefined,'source-swatch'+(k==='a'?' announcement':''));entry.append(mark,document.createTextNode(k==='s'?'Session agenda (solid)':'Announcements (striped)'));sourceLegend.append(entry)}
- panel.append(sourceLegend,el('div','Scale: 0–'+max+(keys.length===2?' pp · values: agenda / announcements':'%'),'scale'));
+ panel.append(sourceLegend,el('div','Scale: 0–'+max+(keys.length===2?' pp · S = sessions, A = announcements (small segments labeled at right)':'%'),'scale'));
  if(!rows.length){panel.append(el('p','No matching tags in the selected source(s).','note'));return panel}
  for(const t of rows){
   const row=el('div',undefined,'compare-row'),label=el('div',t.name,'compare-label');
@@ -367,13 +382,15 @@ function mergedChart(group,rows,max,keys){
     const n=count(ctx,t,k),v=pct(n,ctx[k].length),b=el('button',undefined,'compare-bar');
     Object.assign(b.dataset,{key:t.key,role:ctx.r,source:k,count:n,denom:ctx[k].length});
     b.style.width=(v/max*100)+'%';
-    const val=el('button',ctx[k].length?Math.round(v)+'%':'—','value-'+k);
+    const display=ctx[k].length?(v>0&&v<1?(v<0.1?'<0.1%':v.toFixed(1)+'%'):Math.round(v)+'%'):'—';
+    b.append(el('span',display,'segment-value'));
+    const val=el('button',(k==='s'?'S ':'A ')+display,'value-'+k);
     val.title=(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length;
     values.append(val);
     const detail=ctx.name+' · '+t.name+' · '+(k==='s'?'Session agenda':'Announcements')+': '+n+' of '+ctx[k].length+' ('+v.toFixed(1)+'%)';
     b.title=detail;b.setAttribute('aria-label',detail);b.onclick=()=>selectFilter([t.key],k,ctx.r);val.setAttribute('aria-label',detail);val.onclick=b.onclick;bars.append(b)
    }
-   row.append(pair)
+   row.append(pair);segmentObserver.observe(bars)
   }
   panel.append(row)
  }
@@ -519,7 +536,7 @@ function relationshipMap(g,rows){
 }
 
 function renderCharts(){
- const root=$('charts');root.replaceChildren();const picker=$('rankPersona');if(!contexts.some(c=>c.r===rankPersona))rankPersona=null;picker.replaceChildren(new Option(contexts.length>1?'Highest among selected personas':'Selected audience','max'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));picker.value=rankPersona===null?'max':String(rankPersona);picker.disabled=contexts.length===1;$('rankSummary').textContent=(sortSource==='both'?'Both sources':sortSource==='s'?'Agenda':'Announcements')+(rankPersona===null?'':' · '+contexts.find(c=>c.r===rankPersona).short);const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('relationSummary').textContent=scope.value==='union'?(contexts.length===1?contexts[0].name:'All selected'):contexts.find(c=>c.r===Number(scope.value))?.short||'All audiences';$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=rankPersona!==null?'Ranked by '+rankPersonaName():sortSource==='both'?(contexts.length>1?'Highest persona sum of source shares':'Sum of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
+ const root=$('charts');segmentObserver.disconnect();root.replaceChildren();const picker=$('rankPersona');if(!contexts.some(c=>c.r===rankPersona))rankPersona=null;picker.replaceChildren(new Option(contexts.length>1?'Highest among selected personas':'Selected audience','max'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));picker.value=rankPersona===null?'max':String(rankPersona);picker.disabled=contexts.length===1;$('rankSummary').textContent=(sortSource==='both'?'Both sources':sortSource==='s'?'Agenda':'Announcements')+(rankPersona===null?'':' · '+contexts.find(c=>c.r===rankPersona).short);const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('relationSummary').textContent=scope.value==='union'?(contexts.length===1?contexts[0].name:'All selected'):contexts.find(c=>c.r===Number(scope.value))?.short||'All audiences';$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=rankPersona!==null?'Ranked by '+rankPersonaName():sortSource==='both'?(contexts.length>1?'Highest persona sum of source shares':'Sum of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
  for(const [g,title] of [['problems','Engineering problems'],['themes','Technical themes'],['topics','Catalog topics'],['aws','AWS services'],['oss','Open source & standards']]){
   const share=(t,k)=>personaRank(t,k),other=sortSource==='s'?'a':'s';
   const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>contexts.some(c=>stackShare(c,x.t,sortSource)>0)).sort((a,b)=>b.score-a.score||b.other-a.other||Math.max(...contexts.map(c=>stackShare(c,b.t,sortSource)))-Math.max(...contexts.map(c=>stackShare(c,a.t,sortSource)))||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
