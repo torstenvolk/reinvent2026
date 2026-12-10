@@ -129,6 +129,24 @@
 #ri .org-chips button b{font-variant-numeric:tabular-nums}
 #ri .org-chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
 @media(max-width:600px){#ri .fit-table th:first-child{width:116px}#ri .fit-table .fit-cell{font-size:12px}}
+#ri .focus-chart{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:7px;background:#faf9f5}
+#ri #listing .insight .focus-chart h3{display:block;color:var(--fg);margin:0 0 4px;font-size:15px}
+#ri .focus-chart .finding{border-top:1px solid var(--line);padding:6px 0}
+#ri .focus-chart .finding strong{font-size:12px;line-height:1.3;display:block}
+#ri .focus-chart .relationbar{grid-template-columns:38px minmax(0,1fr) max-content}
+#ri .focus-chart .relationbar[disabled]{opacity:.65;cursor:default}
+#ri .focus-chart details summary{font-size:12px;color:var(--blue);cursor:pointer}
+#ri .focus-jump{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#ri .focus-jump button{font-size:11px;padding:4px 6px}
+#ri #listing.focused .sidehead{position:static;padding-top:0}
+#ri #listing.focused #barFocusControls p,#ri #listing.focused #relationshipControls .note{display:none}
+#ri #listing.focused #relationshipControls{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+#ri #listing.focused #relationshipControls label{grid-row:1}
+#ri #listing.focused #relationshipControls select{grid-row:2;min-width:0;margin:0}
+#ri #listing.focused #listmeta{margin:4px 0}
+#ri #listing.focused #barFocusControls{margin-bottom:6px}
+#ri #listing .focus-chart{scroll-margin-top:6px}
+@media(max-width:780px){#ri #listing .focus-chart{scroll-margin-top:var(--sticky-top,110px)}}
 </style>
 <div id="ri"><div class="content">
 <div class="eyebrow">AWS re:Invent 2026 · Persona intelligence</div>
@@ -633,22 +651,52 @@ function focusBar(t,k,ctx){
  renderList();$('listing').scrollTop=0;if(innerWidth<=780)$('listing').scrollIntoView({block:'start',behavior:'instant'})
 }
 function focusEvidence(keys,k){orgFocus=null;sidebarKeys=keys;source=k;limit=18;$('search').value='';renderList();$('listing').scrollTop=0}
+const focusedGroups=[
+ ['problems','Related engineering problems',['problems']],
+ ['technologies','Related technologies',['aws','oss','vendors']],
+ ['themes','Related technical themes',['themes']],
+ ['topics','Related catalog topics',['topics']]
+];
+const originalPairOptions=$('pairKind').innerHTML;
+function syncPairOptions(focused){
+ const select=$('pairKind');if((select.dataset.focused==='yes')===focused)return;
+ select.dataset.focused=focused?'yes':'no';
+ if(focused)select.replaceChildren(new Option('All related charts','all'),...focusedGroups.map(([key,title])=>new Option(title,key)));
+ else select.innerHTML=originalPairOptions;
+ select.value='all';
+}
 function renderFocusedCorrelations(ctx,t){
  const mode=$('relationMode').value,type=$('pairKind').value,ks=mode==='s'?['s']:mode==='a'?['a']:['s','a'];
- const candidates=defs.filter(u=>u.key!==t.key&&['themes','topics','problems','aws','oss','vendors'].includes(u.group)&&eligible(t,u)&&(type==='all'||[t.group,u.group].sort().join('-')===type));
+ const selectedGroups=focusedGroups.filter(([key])=>type==='all'||type===key);
+ const candidates=defs.filter(u=>u.key!==t.key&&selectedGroups.some(([, ,gs])=>gs.includes(u.group))&&!filters.includes(u.key));
+ // Within-problem relationships must be included here even though global
+ // pair rankings exclude same-group problem pairs. Keep near-equivalent
+ // cross-group tags visible as descriptive conditional shares.
  const items=candidates.map(u=>{const s=stat(ctx,t,u,'s'),a=stat(ctx,t,u,'a');return {u,s,a,score:ks.reduce((n,k)=>{const z=k==='s'?s:a;return n+(z.joint>=(k==='s'?5:2)?Math.max(0,Math.log2(Math.max(1,z.lift)))*Math.sqrt(z.joint):0)},0)}}).filter(x=>ks.some(k=>x[k].joint>=(k==='s'?5:2)));
- items.sort((x,y)=>y.score-x.score||ks.reduce((n,k)=>n+y[k].joint-x[k].joint,0));
- const col=el('div',undefined,'insight');col.append(el('p','Share of records with '+t.name+' that also carry each related tag. Ranked by supported lift and overlap.','note'));
- if(!items.length)col.append(el('p','No supported relationships in this selection. Try both sources or another pair type.','note'));
- const keys=[t.key];for(const x of items.slice(0,relationLimit)){
-  const div=el('div',undefined,'finding');div.append(el('strong',x.u.name));
-  for(const k of ks){const z=x[k],v=pct(z.joint,z.x),detail=z.x?v.toFixed(0)+'% · '+z.joint+'/'+z.x:'—';
-   div.append(miniBar(k==='s'?'Agenda':'Ann.',v,100,k==='s'?'var(--blue)':'var(--orange)',detail,()=>focusEvidence([t.key,x.u.key],k)));
-   if(z.joint)div.append(el('p',(k==='s'?'Agenda':'Announcements')+': '+z.lift.toFixed(1)+'× expected overlap'+(z.joint<(k==='s'?5:2)?' · small sample':''),'topic-label'))
-  }
-  col.append(div)
+ items.sort((x,y)=>y.score-x.score||ks.reduce((n,k)=>n+y[k].joint-x[k].joint,0)||x.u.name.localeCompare(y.u.name));
+ const col=el('div',undefined,'insight');col.append(el('p','Of records about '+t.name+', what else is covered? Bar = share of matching records in each source; ranked by lift and overlap (≥5 sessions or ≥2 announcements).','note'));
+ const jump=el('div',undefined,'focus-jump');col.append(jump);
+ for(const [key,title,gs] of selectedGroups){
+  const subset=items.filter(x=>gs.includes(x.u.group)),chart=el('section',undefined,'focus-chart');chart.dataset.group=key;
+  chart.append(el('h3',title),el('p',subset.length+' related tags · 0–100% scale','note'));
+  const nav=el('button',title.replace('Related ','').replace(/^./,c=>c.toUpperCase()));nav.onclick=()=>chart.scrollIntoView({block:'start'});jump.append(nav);
+  if(!subset.length)chart.append(el('p','No relationships meeting the minimum record count.','note'));
+  const add=(x,root)=>{
+   const div=el('div',undefined,'finding');div.dataset.key=x.u.key;div.append(el('strong',x.u.name));
+   for(const k of ks){const z=x[k],v=pct(z.joint,z.x),detail=z.x?v.toFixed(0)+'% · '+z.joint+'/'+z.x:'—';
+    const b=miniBar(k==='s'?'Agenda':'Ann.',v,100,k==='s'?'var(--blue)':'var(--orange)',detail,()=>focusEvidence([t.key,x.u.key],k));
+    Object.assign(b.dataset,{source:k,count:z.joint,denom:z.x,key:x.u.key,lift:z.lift});b.disabled=!z.joint;
+    b.title=detail+' · '+z.lift.toFixed(1)+'× expected overlap'+(z.joint>0&&z.joint<(k==='s'?5:2)?' · small sample':'');b.setAttribute('aria-label',x.u.name+' · '+(k==='s'?'Agenda':'Announcements')+' · '+b.title);
+    div.append(b)
+   }
+   div.append(el('p',ks.map(k=>{const z=x[k];return (k==='s'?'S':'A')+' '+(z.joint?z.lift.toFixed(1)+'× lift'+(z.joint<(k==='s'?5:2)?' (low n)':''):'—')}).join(' · '),'topic-label'));
+   root.append(div)
+  };
+  subset.slice(0,3).forEach(x=>add(x,chart));
+  if(subset.length>3){const more=el('details'),body=el('div');more.append(el('summary','Show '+(subset.length-3)+' more'),body);subset.slice(3).forEach(x=>add(x,body));chart.append(more)}
+  col.append(chart)
  }
- $('listtitle').textContent=ctx.name+' · '+t.name;$('listmeta').textContent=items.length+' related tags · '+count(ctx,t,'s')+' sessions / '+count(ctx,t,'a')+' announcements';$('insights').replaceChildren(col);$('more').hidden=items.length<=relationLimit;$('more').textContent='Show more ('+Math.min(relationLimit,items.length)+' of '+items.length+')'
+ $('listtitle').textContent=ctx.name+' · '+t.name;$('listmeta').textContent=items.length+' related tags · '+count(ctx,t,'s')+' sessions / '+count(ctx,t,'a')+' announcements';$('insights').replaceChildren(col);$('more').hidden=true;
 }
 function personaContext(r){return {r,name:P[r][0],short:short[r],color:colors[r],s:base.s.filter(i=>S[i][4].includes(r)),a:base.a.filter(i=>AR[i].includes(r))}}
 function sidebarContexts(){return selected.length?contexts:P.map((_,r)=>personaContext(r))}
@@ -692,7 +740,7 @@ function renderOrgs(ids){
 function renderList(){
  const scope=$('scope');scope.replaceChildren(new Option('All selected audiences','union'),...sidebarContexts().map(c=>new Option(c.name,c.r)));
  scope.value=sidebarContexts().some(c=>c.r===evidenceRole)&&evidenceRole!==-1?String(evidenceRole):'union';
- const focus=barFocus&&byKey.get(barFocus.key),focusCtx=sidebarContext();
+ const focus=barFocus&&byKey.get(barFocus.key),focusCtx=sidebarContext();syncPairOptions(!!focus);$('listing').classList.toggle('focused',!!focus&&source==='r');
  const focusControls=$('barFocusControls');focusControls.hidden=!focus;focusControls.replaceChildren();
  if(focus){
   const clear=el('button','Clear bar selection');clear.onclick=()=>{orgFocus=null;barFocus=null;sidebarKeys=[];renderList()};
@@ -704,6 +752,7 @@ function renderList(){
  for(const [id,k] of [['allSessions','s'],['allAnnouncements','a'],['allRelationships','r']])$(id).setAttribute('aria-pressed',source===k);
  const tagIds=k=>sidebarContext()[k].filter(i=>sidebarKeys.every(key=>byKey.get(key)[k].has(i)));
  renderOrgs(tagIds('s'));
+ if(focus&&isRel)$('listing').append($('orgs'));else $('listing').insertBefore($('orgs'),$('records'));
  const focusedIds=k=>tagIds(k).filter(i=>k!=='s'||!orgFocus||data.sessionOrgs[i].includes(orgFocus));
  $('allSessions').textContent='Sessions ('+fmt(focusedIds('s').length)+')';
  $('allAnnouncements').textContent='Announcements ('+fmt(focusedIds('a').length)+')';
