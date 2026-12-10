@@ -48,7 +48,7 @@
 <div id="ri"><div class="content">
 <div class="eyebrow">AWS re:Invent 2026 · Persona intelligence</div>
 <p class="muted">1,787 catalog sessions · 120 tracked announcements · snapshot 9 Dec 2026</p>
-<div class="controls"><nav id="personas" aria-label="Compare any number of personas"></nav><div class="sortcontrols"><button id="selectAllRoles" aria-pressed="false">Compare all 7 roles</button><span id="selectionHint" class="selection-hint"></span></div><div id="filters" class="filters"></div><div class="sortcontrols"><span>Show & rank bars by:</span><button id="sortBoth" aria-pressed="true">Both sources</button><button id="sortSessions" aria-pressed="false">Session agenda</button><button id="sortAnnouncements" aria-pressed="false">Announcements</button><span id="sortHint"></span></div><div class="sortcontrols"><label class="map-scope-label" for="mapScope">Relationship chart audience:</label><select id="mapScope"></select></div></div>
+<div class="controls"><nav id="personas" aria-label="Compare any number of personas"></nav><div class="sortcontrols"><button id="selectAllRoles" aria-pressed="false">Compare all 7 roles</button><span id="selectionHint" class="selection-hint"></span></div><div id="filters" class="filters"></div><div class="sortcontrols"><span>Show & rank bars by:</span><button id="sortBoth" aria-pressed="true">Both sources</button><button id="sortSessions" aria-pressed="false">Session agenda</button><button id="sortAnnouncements" aria-pressed="false">Announcements</button><span id="sortHint"></span></div><div class="sortcontrols"><label class="map-scope-label" for="rankPersona">Rank by persona:</label><select id="rankPersona" style="width:auto;max-width:100%;margin:0"></select></div><div class="sortcontrols"><label class="map-scope-label" for="mapScope">Relationship chart audience:</label><select id="mapScope"></select></div></div>
 <header class="hero"><div class="eyebrow" id="role"></div><h1 id="headline"></h1><p id="story" class="story"></p><div id="cards" class="summary"></div></header>
 <div class="board"><main class="boardmain"><div id="charts"></div></main>
 <aside class="panel list" id="listing"><div class="sidehead"><h2>Source & relationship explorer</h2><div class="sourcepick"><button id="allSessions">Sessions</button><button id="allAnnouncements">Announcements</button><button id="allRelationships">Correlations</button></div><label class="muted" for="scope">Audience scope</label><select id="scope"></select><h3 id="listtitle"></h3><p class="note" id="listmeta"></p>
@@ -101,7 +101,7 @@ function announcementsByTopic(){
   if(w<14||h<12)b.classList.add('tiny');b.append(el('span',t.name),el('strong',String(n)));map.append(b)
  });p.append(map);
  const lookup=el('div',undefined,'tile-lookup');for(const {t,n} of items){const b=boundButton(t,'a',ctx,n);b.textContent=t.name+' · '+n;lookup.append(b)}p.append(lookup);
- const rows=groups('category').filter(t=>!filters.includes(t.key)).sort((a,b)=>Math.max(...contexts.map(c=>pct(count(c,b,'a'),c.a.length)))-Math.max(...contexts.map(c=>pct(count(c,a,'a'),c.a.length)))).filter(t=>contexts.some(c=>count(c,t,'a')));
+ const rows=groups('category').filter(t=>!filters.includes(t.key)).sort((a,b)=>personaRank(b,'a')-personaRank(a,'a')||Math.max(...contexts.map(c=>pct(count(c,b,'a'),c.a.length)))-Math.max(...contexts.map(c=>pct(count(c,a,'a'),c.a.length)))).filter(t=>contexts.some(c=>count(c,t,'a')));
  if(rows.length){p.append(el('h3','Category distribution by persona'));const mx=ceiling(Math.max(1,...rows.flatMap(t=>contexts.map(c=>pct(count(c,t,'a'),c.a.length)))));const bars=chart('category','a',rows,'Share of announcements',mx);bars.classList.add('category-bars');p.append(bars)}
  return p
 }
@@ -225,7 +225,7 @@ function technologyNetwork(){
 }
 
 const byKey=new Map(defs.map(t=>[t.key,t])),groups=g=>defs.filter(t=>t.group===g);
-let sortSource='both',selected=[],filters=[],source='s',limit=18,relationLimit=12,evidenceRole=null,contexts=[],base={s:allS,a:allA},union={s:allS,a:allA};
+let sortSource='both',rankPersona=null,selected=[],filters=[],source='s',limit=18,relationLimit=12,evidenceRole=null,contexts=[],base={s:allS,a:allA},union={s:allS,a:allA};
 const matches=(ids,t,k)=>ids.filter(i=>t[k].has(i));
 const intersection=(ids,t,u,k)=>ids.filter(i=>t[k].has(i)&&u[k].has(i));
 const setFilters=(keys)=>{filters=[...new Set([...filters,...keys])];evidenceRole=null;limit=18;render()};
@@ -313,6 +313,8 @@ function chart(group,k,rows,title,max){
  const track=el('span',undefined,'track'),fill=el('span',undefined,'fill');fill.style.display='block';fill.style.width=(v/max*100)+'%';track.append(fill);b.append(el('span',ctx.short,'abbr'),track,el('span',ctx[k].length?Math.round(v)+'%':'—','num'));b.title=ctx.name+': '+n+' of '+ctx[k].length;b.setAttribute('aria-label',ctx.name+' · '+t.name+': '+n+' '+(k==='s'?'sessions':'announcements'));b.onclick=()=>selectFilter([t.key],k,ctx.r);row.append(b)});panel.append(row)});return panel
 }
 function stackShare(ctx,t,k){return k==='both'?rankShare(ctx,t,'s')+rankShare(ctx,t,'a'):rankShare(ctx,t,k)}
+function personaRank(t,k){const ctx=contexts.find(c=>c.r===rankPersona);return ctx?stackShare(ctx,t,k):Math.max(0,...contexts.map(c=>stackShare(c,t,k)))}
+function rankPersonaName(){return contexts.find(c=>c.r===rankPersona)?.name||(contexts.length>1?'Highest selected persona':contexts[0].name)}
 function stackCeiling(v){return v<=100?ceiling(v):Math.min(200,Math.ceil(v/20)*20)}
 function mergedChart(group,rows,max,keys){
  const panel=el('section',undefined,'panel merged-panel');panel.dataset.sources=keys.join(',');
@@ -323,8 +325,9 @@ function mergedChart(group,rows,max,keys){
  if(!rows.length){panel.append(el('p','No matching tags in the selected source(s).','note'));return panel}
  for(const t of rows){
   const row=el('div',undefined,'compare-row'),label=el('div',t.name,'compare-label');
-  if(sortSource==='both'){const score=Math.max(...contexts.map(c=>stackShare(c,t,'both')));row.dataset.combinedRank=score;label.append(el('span','Combined '+score.toFixed(1)+' pp','combined-rank'))}
-  row.append(label);
+  if(sortSource==='both'){const score=personaRank(t,'both');row.dataset.combinedRank=score;label.append(el('span',(rankPersona===null?'Combined':contexts.find(c=>c.r===rankPersona).short+' combined')+' '+score.toFixed(1)+' pp','combined-rank'))}
+  if(sortSource!=='both'&&rankPersona!==null)label.append(el('span',contexts.find(c=>c.r===rankPersona).short+' '+personaRank(t,sortSource).toFixed(1)+'%','combined-rank'));
+  row.dataset.rankScore=personaRank(t,sortSource);row.append(label);
   for(const ctx of contexts){
    const pair=el('div',undefined,'role-pair'),bars=el('div',undefined,'role-bars'),values=el('div',undefined,'role-values');pair.style.setProperty('--persona',ctx.color);
    pair.append(el('span',ctx.short,'role-abbr'),bars,values);
@@ -484,12 +487,12 @@ function relationshipMap(g,rows){
 }
 
 function renderCharts(){
- const root=$('charts');root.replaceChildren();const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=sortSource==='both'?(contexts.length>1?'Highest persona sum of source shares':'Sum of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
+ const root=$('charts');root.replaceChildren();const picker=$('rankPersona');if(!contexts.some(c=>c.r===rankPersona))rankPersona=null;picker.replaceChildren(new Option(contexts.length>1?'Highest among selected personas':'Selected audience','max'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));picker.value=rankPersona===null?'max':String(rankPersona);picker.disabled=contexts.length===1;const scope=$('mapScope');scope.replaceChildren(new Option('All selected audiences (unique records)','union'),...contexts.filter(c=>c.r!==-1).map(c=>new Option(c.name,c.r)));scope.value=contexts.length===1&&contexts[0].r!==-1?String(contexts[0].r):contexts.some(c=>c.r===mapRole)?String(mapRole):'union';if(scope.value==='union')mapRole=null;scope.disabled=contexts.length===1;$('sortBoth').setAttribute('aria-pressed',sortSource==='both');$('sortSessions').setAttribute('aria-pressed',sortSource==='s');$('sortAnnouncements').setAttribute('aria-pressed',sortSource==='a');$('sortHint').textContent=rankPersona!==null?'Ranked by '+rankPersonaName():sortSource==='both'?(contexts.length>1?'Highest persona sum of source shares':'Sum of the two source shares'):(contexts.length>1?'Highest share among selected personas':'Share within selected audience');
  for(const [g,title] of [['problems','Engineering problems'],['themes','Technical themes'],['topics','Catalog topics'],['aws','AWS services'],['oss','Open source & standards']]){
-  const share=(t,k)=>Math.max(...contexts.map(c=>stackShare(c,t,k))),other=sortSource==='s'?'a':'s';
-  const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.other-a.other||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
+  const share=(t,k)=>personaRank(t,k),other=sortSource==='s'?'a':'s';
+  const rows=groups(g).filter(t=>!filters.includes(t.key)).map(t=>({t,score:share(t,sortSource),other:share(t,other)})).filter(x=>contexts.some(c=>stackShare(c,x.t,sortSource)>0)).sort((a,b)=>b.score-a.score||b.other-a.other||Math.max(...contexts.map(c=>stackShare(c,b.t,sortSource)))-Math.max(...contexts.map(c=>stackShare(c,a.t,sortSource)))||a.t.name.localeCompare(b.t.name)).slice(0,8).map(x=>x.t);
   const keys=sortSource==='both'?['s','a']:[sortSource];
-  root.append(el('h2',title,'section-title'),el('p','Ranked by '+(sortSource==='both'?'sum of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · descending'+(sortSource==='both'?' (highest persona total when comparing roles).':''),'sortnote'));
+  root.append(el('h2',title,'section-title'),el('p','Ranked by '+(sortSource==='both'?'sum of agenda and announcement shares':sortSource==='s'?'session agenda share':'announcement share')+' · '+rankPersonaName()+' · descending','sortnote'));
   const grid=el('div',undefined,'comparison-grid merged'),max=stackCeiling(Math.max(0,...rows.flatMap(t=>contexts.map(ctx=>stackShare(ctx,t,sortSource)))));grid.append(mergedChart(g,rows,max,keys));root.append(grid,relationshipMap(g,rows));if(g==='problems')root.append(problemClusters());if(g==='topics')root.append(announcementsByTopic())
  }
  root.append(correlationMosaic(),technologyNetwork());
@@ -516,7 +519,7 @@ function render(){
  renderCharts();renderList();$('method').textContent='Current selection: '+fmt(union.s.length)+' unique sessions and '+fmt(union.a.length)+' unique announcements. All charts show each audience separately; records may belong to multiple audiences. Board filters combine using AND. Stacked bars use separate source denominators; solid = sessions, striped = announcements. Combined bar length is the sum of the separate percentages in percentage points, not a pooled percentage. Missing sources show a dash and add zero width. The main bar chart source selector controls visibility and ranking; source-specific and relationship visualizations retain their own scopes.';
 }
 [['All audiences',-1],...P.map((p,i)=>[p[0],i])].forEach(([name,r])=>{const b=el('button',name);b.onclick=()=>{if(r===-1){selected=[];filters=[];}else if(selected.includes(r))selected=selected.filter(x=>x!==r);else selected.push(r);selected.sort((a,b)=>a-b);evidenceRole=null;limit=18;render()};$('personas').append(b)});
-$('mapScope').onchange=e=>{mapRole=e.target.value==='union'?null:Number(e.target.value);renderCharts()};$('selectAllRoles').onclick=()=>{selected=Array.from({length:P.length},(_,i)=>i);evidenceRole=null;limit=18;render()};$('sortBoth').onclick=()=>{sortSource='both';renderCharts()};$('sortSessions').onclick=()=>{sortSource='s';renderCharts()};$('sortAnnouncements').onclick=()=>{sortSource='a';renderCharts()};$('allSessions').onclick=()=>{source='s';limit=18;renderList()};$('allAnnouncements').onclick=()=>{source='a';limit=18;renderList()};$('allRelationships').onclick=()=>{source='r';relationLimit=12;renderList()};$('scope').onchange=e=>{evidenceRole=e.target.value==='union'?null:Number(e.target.value);limit=18;relationLimit=12;renderList()};$('relationMode').onchange=$('pairKind').onchange=()=>{relationLimit=12;renderList()};$('clearEvidence').onclick=()=>{$('search').value='';limit=18;renderList()};$('search').oninput=()=>{limit=18;renderList()};$('more').onclick=()=>{if(source==='r')relationLimit+=12;else limit+=30;renderList()};render();
+$('rankPersona').onchange=e=>{rankPersona=e.target.value==='max'?null:Number(e.target.value);renderCharts()};$('mapScope').onchange=e=>{mapRole=e.target.value==='union'?null:Number(e.target.value);renderCharts()};$('selectAllRoles').onclick=()=>{selected=Array.from({length:P.length},(_,i)=>i);evidenceRole=null;limit=18;render()};$('sortBoth').onclick=()=>{sortSource='both';renderCharts()};$('sortSessions').onclick=()=>{sortSource='s';renderCharts()};$('sortAnnouncements').onclick=()=>{sortSource='a';renderCharts()};$('allSessions').onclick=()=>{source='s';limit=18;renderList()};$('allAnnouncements').onclick=()=>{source='a';limit=18;renderList()};$('allRelationships').onclick=()=>{source='r';relationLimit=12;renderList()};$('scope').onchange=e=>{evidenceRole=e.target.value==='union'?null:Number(e.target.value);limit=18;relationLimit=12;renderList()};$('relationMode').onchange=$('pairKind').onchange=()=>{relationLimit=12;renderList()};$('clearEvidence').onclick=()=>{$('search').value='';limit=18;renderList()};$('search').oninput=()=>{limit=18;renderList()};$('more').onclick=()=>{if(source==='r')relationLimit+=12;else limit+=30;renderList()};render();
 })();
 </script>
 </body></html>
